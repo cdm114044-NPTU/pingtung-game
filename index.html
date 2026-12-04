@@ -153,60 +153,27 @@
             <div id="quick-nav-list" class="flex items-center gap-1.5"></div>
         </div>
 
-        <!-- 左下角：文化分類圖例 + 操作指南 -->
-        <div class="absolute bottom-3 left-3 sm:bottom-5 sm:left-5 z-10 pointer-events-none flex flex-col gap-2 max-w-[65vw] sm:max-w-xs">
-            <div class="bg-[#FFFDF9]/92 backdrop-blur-sm border border-[#E6D5B8] rounded-2xl px-3 py-2 shadow-md text-[11px] text-[#5C4938]">
-                <div class="font-black text-[#4A3B32] mb-1 flex items-center gap-1.5">
-                    <i class="fa-solid fa-tags text-[#D65A24]"></i> 文化地標分類
-                </div>
-                <div class="flex flex-wrap gap-1.5">
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FDECE8] text-[#B54434] font-bold">
-                        <span class="w-2 h-2 rounded-full bg-[#C85A32]"></span>歷史建築
-                    </span>
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEF3E2] text-[#B4691E] font-bold">
-                        <span class="w-2 h-2 rounded-full bg-[#D9822B]"></span>產業文化
-                    </span>
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#E6F4F1] text-[#2E7D6B] font-bold">
-                        <span class="w-2 h-2 rounded-full bg-[#2E7D6B]"></span>族群文化
-                    </span>
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#E8F1FA] text-[#2B6CB0] font-bold">
-                        <span class="w-2 h-2 rounded-full bg-[#2B6CB0]"></span>民俗信仰
-                    </span>
-                </div>
-            </div>
-
-            <div class="bg-[#FFFDF9]/90 backdrop-blur-sm border border-[#E6D5B8] rounded-2xl px-3 py-2 shadow-md text-[11px] text-[#6E5641] flex flex-col gap-0.5">
-                <div class="font-bold text-[#4A3B32] flex items-center gap-1.5">
-                    <i class="fa-solid fa-compass text-[#E87A3E]"></i> 探索指南（起點：屏東車站）
-                </div>
-                <p class="hidden sm:block">• 使用 <kbd class="px-1.5 py-0.5 bg-[#EFE1C6] rounded text-[#4A3B32] font-bold">WASD</kbd> 或 <kbd class="px-1.5 py-0.5 bg-[#EFE1C6] rounded text-[#4A3B32] font-bold">方向鍵</kbd> 移動小旅人</p>
-                <p>• 直接<strong>點擊地圖上的景點</strong>，小旅人就會自動走過去探索！</p>
+        <!-- 底部精簡版：文化分類圖例 + 操作指南（已移除虛擬方向鍵） -->
+        <div class="absolute bottom-2 left-2 right-2 sm:bottom-4 sm:left-4 sm:right-auto z-10 pointer-events-none flex flex-col sm:flex-row items-start sm:items-center gap-1.5">
+            <div class="bg-[#FFFDF9]/92 backdrop-blur-sm border border-[#E6D5B8] rounded-xl px-2.5 py-1.5 shadow-sm text-[10px] sm:text-[11px] text-[#5C4938] flex flex-wrap items-center gap-1.5">
+                <span class="font-black text-[#4A3B32] flex items-center gap-1">
+                    <i class="fa-solid fa-tags text-[#D65A24]"></i>分類：
+                </span>
+                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#FDECE8] text-[#B54434] font-bold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#C85A32]"></span>歷史建築
+                </span>
+                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#FEF3E2] text-[#B4691E] font-bold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#D9822B]"></span>產業文化
+                </span>
+                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#E6F4F1] text-[#2E7D6B] font-bold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#2E7D6B]"></span>族群文化
+                </span>
+                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#E8F1FA] text-[#2B6CB0] font-bold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#2B6CB0]"></span>民俗信仰
+                </span>
+                <span class="text-[#8C735B] font-medium ml-0.5">｜點擊地圖景點即可自動前往</span>
             </div>
         </div>
-
-        <!-- 右下角虛擬方向鍵 -->
-        <div class="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 z-10 grid grid-cols-3 gap-1.5 w-28 h-28 sm:w-32 sm:h-32 opacity-90">
-            <div></div>
-            <button data-dir="up" class="dpad-btn bg-[#FFFDF9]/90 active:bg-[#E87A3E] active:text-white text-[#5C4938] border-2 border-[#DFC9A6] rounded-xl shadow-md flex items-center justify-center text-base sm:text-lg transition">
-                <i class="fa-solid fa-chevron-up"></i>
-            </button>
-            <div></div>
-            <button data-dir="left" class="dpad-btn bg-[#FFFDF9]/90 active:bg-[#E87A3E] active:text-white text-[#5C4938] border-2 border-[#DFC9A6] rounded-xl shadow-md flex items-center justify-center text-base sm:text-lg transition">
-                <i class="fa-solid fa-chevron-left"></i>
-            </button>
-            <div class="bg-[#EFE1C6]/70 rounded-xl flex items-center justify-center text-[#9E8468] text-xs">
-                <i class="fa-solid fa-shoe-prints"></i>
-            </div>
-            <button data-dir="right" class="dpad-btn bg-[#FFFDF9]/90 active:bg-[#E87A3E] active:text-white text-[#5C4938] border-2 border-[#DFC9A6] rounded-xl shadow-md flex items-center justify-center text-base sm:text-lg transition">
-                <i class="fa-solid fa-chevron-right"></i>
-            </button>
-            <div></div>
-            <button data-dir="down" class="dpad-btn bg-[#FFFDF9]/90 active:bg-[#E87A3E] active:text-white text-[#5C4938] border-2 border-[#DFC9A6] rounded-xl shadow-md flex items-center justify-center text-base sm:text-lg transition">
-                <i class="fa-solid fa-chevron-down"></i>
-            </button>
-            <div></div>
-        </div>
-    </main>
 
     <!-- ==================== 1. 文化故事與問答互動彈窗 ==================== -->
     <div id="story-modal" class="hidden fixed inset-0 z-40 bg-[#2C221B]/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
@@ -714,7 +681,7 @@
                 roofColor: '#1E4E8C',
                 icon: 'fa-ship',
                 rx: 0.42,
-                ry: 0.74,
+                ry: 0.67,
                 isCore: true,
                 story: '位於東港鎮，以國家重要民俗「東港迎王平安祭典」為主題，是全台首座以王船信仰與造船工藝為核心的文化館。館內不僅典藏由東港造船匠師依古法打造的實體王船，更透過沉浸式劇場重現「代天巡狩、祈安逐疫」的海洋信仰與匠師精神。',
                 policy: '【無形文化資產保存與海洋文化推廣】將三年一科的迎王祭典轉化為常設性文化教育場域，保存傳統木造王船工藝與科儀紀錄，展現屏東深厚的海洋民俗信仰底蘊。',
