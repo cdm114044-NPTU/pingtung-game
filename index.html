@@ -92,6 +92,13 @@
         </div>
 
         <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+            <!-- 累積探索人次膠囊 -->
+            <div class="bg-[#F5EBD6] border border-[#DFC9A6] rounded-full px-2.5 py-1 sm:px-3 sm:py-1.5 flex items-center gap-1.5 shadow-inner" title="全體玩家累積造訪人次">
+                <i class="fa-solid fa-users text-[#2E7D6B] text-xs"></i>
+                <span class="text-xs font-bold text-[#6E5641] hidden md:inline">累積探索</span>
+                <span id="total-visits-text" class="text-xs sm:text-sm font-black text-[#2E7D6B]">--</span>
+                <span class="text-[11px] font-bold text-[#8C735B]">人次</span>
+            </div>
             <!-- 印章進度膠囊 -->
             <div class="bg-[#F5EBD6] border border-[#DFC9A6] rounded-full px-2.5 py-1 sm:px-3.5 sm:py-1.5 flex items-center gap-1.5 shadow-inner">
                 <span class="text-xs font-bold text-[#6E5641]">
@@ -838,8 +845,8 @@
             }
         }
 
-        // 從 Google 試算表拉取最新排行榜、留言與共創景點
-        async function syncFromCloud() {
+        // 從 Google 試算表拉取最新排行榜、留言、共創景點與累積人次
+        async function syncFromCloud(isInitialVisit = false) {
             const url = GOOGLE_SCRIPT_URL.trim();
             if (!url) {
                 cloudSyncState = 'local';
@@ -851,9 +858,14 @@
             updateSyncStatusBadge();
 
             try {
-                const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+                const fetchUrl = `${url}?visit=${isInitialVisit ? '1' : '0'}`;
+                const res = await fetch(fetchUrl, { method: 'GET', cache: 'no-store' });
                 const data = await res.json();
                 if (data && data.status === 'ok') {
+                    const visitEl = document.getElementById('total-visits-text');
+                    if (visitEl && typeof data.totalVisits === 'number') {
+                        visitEl.textContent = data.totalVisits;
+                    }
                     cachedVotes = data.votes || {};
                     cachedFeedbacks = data.feedbacks || [];
                     if (Array.isArray(data.customLandmarks)) {
@@ -2211,7 +2223,7 @@
             resizeCanvas();
             updateHeaderUI();
             bindEvents();
-            syncFromCloud(); // 網頁開啟時自動從 Google 試算表載入最新共創景點與排行榜
+            syncFromCloud(true); // 網頁開啟時自動從 Google 試算表載入最新共創景點與排行榜
             requestAnimationFrame(gameLoop);
         };
     </script>
