@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>屏東文化探索地圖｜文化政策與地標巡禮</title>
+    <title>屏東文化探索地圖｜山海平原與校園文化漫遊</title>
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入 Google Fonts: Noto Sans TC 與 圓體風格 -->
+    <!-- 引入 Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
     <!-- 引入 FontAwesome 圖示 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- 引入 Tone.js 製作輕快音效 -->
+    <!-- 引入 Tone.js 輕快音效 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <style>
         body {
@@ -86,12 +86,12 @@
                     屏東文化探索地圖
                 </h1>
                 <p class="text-[11px] text-[#8C735B] font-medium">
-                    從屏東車站出發・走讀山海平原的文化故事
+                    山海平原與校園文化漫遊・從屏東車站出發
                 </p>
             </div>
         </div>
 
-        <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
             <!-- 累積探索人次膠囊 -->
             <div class="bg-[#F5EBD6] border border-[#DFC9A6] rounded-full px-2.5 py-1 sm:px-3 sm:py-1.5 flex items-center gap-1.5 shadow-inner" title="全體玩家累積造訪人次">
                 <i class="fa-solid fa-users text-[#2E7D6B] text-xs"></i>
@@ -99,14 +99,21 @@
                 <span id="total-visits-text" class="text-xs sm:text-sm font-black text-[#2E7D6B]">--</span>
                 <span class="text-[11px] font-bold text-[#8C735B]">人次</span>
             </div>
-            <!-- 印章進度膠囊 -->
+
+            <!-- 印章進度膠囊 (9大核心地標) -->
             <div class="bg-[#F5EBD6] border border-[#DFC9A6] rounded-full px-2.5 py-1 sm:px-3.5 sm:py-1.5 flex items-center gap-1.5 shadow-inner">
                 <span class="text-xs font-bold text-[#6E5641]">
-                    <i class="fa-solid fa-stamp text-[#D65A24] mr-1"></i>文化印章
+                    <i class="fa-solid fa-stamp text-[#D65A24] mr-1"></i>印章
                 </span>
-                <div id="header-stamps" class="flex items-center gap-1"></div>
-                <span id="stamp-counter-text" class="text-xs sm:text-sm font-black text-[#D65A24] ml-0.5">0/7</span>
+                <div id="header-stamps" class="hidden sm:flex items-center gap-1"></div>
+                <span id="stamp-counter-text" class="text-xs sm:text-sm font-black text-[#D65A24]">0/9</span>
             </div>
+
+            <!-- 隨手冷笑話彩蛋按鈕 -->
+            <button id="btn-random-joke" class="px-2.5 py-1.5 rounded-full bg-[#F6E7C6] hover:bg-[#EDD6A3] border border-[#DFC07A] text-[#6B4706] text-xs font-bold flex items-center gap-1 shadow-xs transition active:scale-95 cursor-pointer">
+                <span>🎲</span>
+                <span class="hidden sm:inline">冷笑話</span>
+            </button>
 
             <!-- 共創文化地圖按鈕 -->
             <button id="btn-open-cocreate" class="px-2.5 py-1.5 rounded-full bg-[#2E7D6B] hover:bg-[#246657] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95 cursor-pointer">
@@ -153,8 +160,8 @@
             <div id="quick-nav-list" class="flex items-center gap-1.5"></div>
         </div>
 
-        <!-- 底部精簡版：文化分類圖例 + 操作指南（已移除虛擬方向鍵） -->
-        <div class="absolute bottom-2 left-2 right-2 sm:bottom-4 sm:left-4 sm:right-auto z-10 pointer-events-none flex flex-col sm:flex-row items-start sm:items-center gap-1.5">
+        <!-- 底部精簡版：文化分類圖例 + 操作指南（已移除虛擬方向鍵，不遮擋王船館） -->
+        <div class="absolute bottom-2 left-2 right-2 sm:bottom-3.5 sm:left-4 sm:right-auto z-10 pointer-events-none flex flex-col sm:flex-row items-start sm:items-center gap-1.5">
             <div class="bg-[#FFFDF9]/92 backdrop-blur-sm border border-[#E6D5B8] rounded-xl px-2.5 py-1.5 shadow-sm text-[10px] sm:text-[11px] text-[#5C4938] flex flex-wrap items-center gap-1.5">
                 <span class="font-black text-[#4A3B32] flex items-center gap-1">
                     <i class="fa-solid fa-tags text-[#D65A24]"></i>分類：
@@ -171,15 +178,19 @@
                 <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#E8F1FA] text-[#2B6CB0] font-bold">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#2B6CB0]"></span>民俗信仰
                 </span>
+                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#EFEAFE] text-[#5B4699] font-bold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#6D59A8]"></span>文化教育
+                </span>
                 <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#F3E8FF] text-[#6B21A8] font-bold">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#7E22CE]"></span>影視藝文
                 </span>
                 <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#DCFCE7] text-[#166534] font-bold">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#15803D]"></span>自然地景
                 </span>
-                <span class="text-[#8C735B] font-medium ml-0.5">｜點擊地圖景點即可自動前往</span>
+                <span class="text-[#8C735B] font-medium ml-0.5">｜點擊地標探索，隨手點樹叢、小吃攤或路人有彩蛋！</span>
             </div>
         </div>
+    </main>
 
     <!-- ==================== 1. 文化故事與問答互動彈窗 ==================== -->
     <div id="story-modal" class="hidden fixed inset-0 z-40 bg-[#2C221B]/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
@@ -195,7 +206,7 @@
                                 歷史建築
                             </span>
                             <span id="modal-tag" class="inline-block text-[11px] font-bold tracking-wider bg-black/20 px-2.5 py-0.5 rounded-full">
-                                交通門戶與城市記憶
+                                鐵道門戶與城市記憶
                             </span>
                         </div>
                         <h2 id="modal-title" class="text-lg sm:text-2xl font-black tracking-wide">
@@ -218,9 +229,9 @@
                     <h3 class="text-sm font-black text-[#8C735B] uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                         <i class="fa-solid fa-feather-pointed text-[#D65A24]"></i> 地標故事與歷史記憶
                     </h3>
-                    <p id="modal-story" class="text-sm sm:text-base text-[#4A3B32] leading-relaxed bg-white/85 p-3.5 rounded-2xl border border-[#EFE1C6]">
+                    <div id="modal-story" class="text-sm sm:text-base text-[#4A3B32] leading-relaxed bg-white/85 p-3.5 rounded-2xl border border-[#EFE1C6]">
                         故事內容載入中...
-                    </p>
+                    </div>
                 </section>
 
                 <section id="modal-policy-section" class="bg-gradient-to-r from-[#FDF3E3] to-[#F9E8CE] border-l-4 border-[#E87A3E] p-3.5 sm:p-4 rounded-r-2xl">
@@ -264,7 +275,7 @@
         </div>
     </div>
 
-    <!-- ==================== 2. 探索完7個景點後的通關證書 & 玩家回饋視窗 ==================== -->
+    <!-- ==================== 2. 探索完9個景點後的通關證書 & 玩家回饋視窗 ==================== -->
     <div id="victory-modal" class="hidden fixed inset-0 z-50 bg-[#2C221B]/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
         <div class="paper-card w-full max-w-xl max-h-[92vh] rounded-3xl overflow-hidden flex flex-col border-4 border-[#E87A3E]">
             <div class="bg-gradient-to-r from-[#E87A3E] to-[#D65A24] px-5 py-4 text-white text-center relative shrink-0">
@@ -272,7 +283,7 @@
                     <i class="fa-solid fa-award"></i>
                 </div>
                 <span class="inline-block bg-black/20 text-white text-[11px] font-black px-3 py-0.5 rounded-full mb-1">
-                    全數 7 枚屏東文化印章收集完成！
+                    全數 9 枚屏東文化印章收集完成！
                 </span>
                 <h2 class="text-xl sm:text-2xl font-black">
                     屏東文化探索家證書＆玩家回饋
@@ -281,10 +292,10 @@
 
             <div class="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1">
                 <p class="text-xs sm:text-sm text-[#6E5641] leading-relaxed text-center">
-                    恭喜你走遍屏東車站、勝利星村、屏東書院、屏菸1936、六堆客家文化園區、三地門原住民文化館與王船文化館，完整體驗屏東多元的文化政策！
+                    恭喜你走遍屏東山海平原與校園文化據點，完整體驗屏東多元的文化政策！
                 </p>
 
-                <div id="victory-stamps-grid" class="grid grid-cols-4 sm:grid-cols-7 gap-1.5 bg-[#F8EFE0] p-2.5 rounded-2xl border border-[#E6D5B8]"></div>
+                <div id="victory-stamps-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-1.5 bg-[#F8EFE0] p-2.5 rounded-2xl border border-[#E6D5B8]"></div>
 
                 <!-- 玩家回饋區 -->
                 <div class="bg-white border-2 border-[#E6D5B8] rounded-2xl p-4 space-y-3.5 shadow-sm">
@@ -309,7 +320,7 @@
                         <label for="feedback-text" class="block text-xs sm:text-sm font-black text-[#4A3B32] mb-1.5">
                             2. 玩完小遊戲的心得 OR 想體驗的活動 <span class="text-xs font-medium text-[#8C735B]">（選填，可直接送出投票）</span>
                         </label>
-                        <textarea id="feedback-text" rows="3" placeholder="（選填）例如：透過地圖認識了好多屏東文化館舍！我最想實際體驗東港王船文化館的迎王導覽，或是去六堆體驗客家藍染DIY..." class="w-full rounded-xl border-2 border-[#E6D5B8] bg-[#FFFDF9] px-3 py-2 text-xs sm:text-sm text-[#4A3B32] focus:outline-none focus:border-[#E87A3E] resize-none"></textarea>
+                        <textarea id="feedback-text" rows="3" placeholder="（選填）例如：透過地圖認識了好多屏東文化館舍與校園特色！我最想實際體驗東港王船文化館的迎王導覽..." class="w-full rounded-xl border-2 border-[#E6D5B8] bg-[#FFFDF9] px-3 py-2 text-xs sm:text-sm text-[#4A3B32] focus:outline-none focus:border-[#E87A3E] resize-none"></textarea>
                     </div>
 
                     <div id="feedback-submit-msg" class="hidden p-2.5 rounded-xl bg-[#E8F5E9] text-[#1B5E20] text-xs font-bold flex items-center gap-2">
@@ -355,7 +366,7 @@
             <form id="cocreate-form" class="p-5 overflow-y-auto space-y-3.5 flex-1 text-xs sm:text-sm">
                 <div>
                     <label class="block font-black text-[#4A3B32] mb-1">1. 文化景點名稱 <span class="text-[#D65A24]">*</span></label>
-                    <input type="text" id="cc-name" required placeholder="例如：鵝鑾鼻燈塔、恆春古城、萬金聖母聖殿、竹田驛園..." class="w-full rounded-xl border-2 border-[#E6D5B8] bg-white px-3.5 py-2 focus:outline-none focus:border-[#2E7D6B]">
+                    <input type="text" id="cc-name" required placeholder="例如：海角七號阿嘉的家、恆春古城、竹田驛園、鵝鑾鼻燈塔..." class="w-full rounded-xl border-2 border-[#E6D5B8] bg-white px-3.5 py-2 focus:outline-none focus:border-[#2E7D6B]">
                 </div>
 
                 <div>
@@ -365,6 +376,7 @@
                         <option value="產業文化">產業文化（菸廠、糖廠、農漁特產）</option>
                         <option value="族群文化">族群文化（客家、原住民、新住民聚落）</option>
                         <option value="民俗信仰">民俗信仰（迎王祭典、廟宇、教堂）</option>
+                        <option value="文化教育">文化教育（校園文化、書院、圖書館、地方學）</option>
                         <option value="影視藝文">影視藝文（電影場景、音樂祭、文創基地）</option>
                         <option value="自然地景">自然地景（海岸、國家公園、山林步道）</option>
                     </select>
@@ -390,12 +402,15 @@
 
                 <div>
                     <label class="block font-black text-[#4A3B32] mb-1">4. 景點地址（選填，填寫鄉鎮市有助於自動定位）</label>
-                    <input type="text" id="cc-address" placeholder="例如：屏東縣恆春鎮燈塔路90號、屏東縣萬巒鄉萬興路24號..." class="w-full rounded-xl border-2 border-[#E6D5B8] bg-white px-3.5 py-2 focus:outline-none focus:border-[#2E7D6B]">
+                    <input type="text" id="cc-address" placeholder="例如：屏東縣恆春鎮光明路90號、屏東縣竹田鄉履豐村豐明路..." class="w-full rounded-xl border-2 border-[#E6D5B8] bg-white px-3.5 py-2 focus:outline-none focus:border-[#2E7D6B]">
                 </div>
 
                 <div>
-                    <label class="block font-black text-[#4A3B32] mb-1">5. 文化小故事或推薦理由 <span class="text-[#D65A24]">*</span></label>
-                    <textarea id="cc-story" required rows="3" placeholder="分享這座文化館舍或遺址背後的歷史故事、特色建築或在地體驗..." class="w-full rounded-xl border-2 border-[#E6D5B8] bg-white px-3.5 py-2 focus:outline-none focus:border-[#2E7D6B] resize-none"></textarea>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="font-black text-[#4A3B32]">5. 文化小故事或推薦理由 <span class="text-[#D65A24]">*</span></label>
+                        <span id="cc-story-counter" class="text-[11px] font-bold text-[#8C735B]">目前 0 / 至少 15 字</span>
+                    </div>
+                    <textarea id="cc-story" required rows="3" placeholder="請寫下至少 15 字的故事或推薦理由（若輸入已存在的景點名稱，系統會自動把你的推薦理由接在第一位推薦人下面喔！）" class="w-full rounded-xl border-2 border-[#E6D5B8] bg-white px-3.5 py-2 focus:outline-none focus:border-[#2E7D6B] resize-none"></textarea>
                 </div>
 
                 <div>
@@ -434,7 +449,6 @@
             </div>
 
             <div class="p-5 overflow-y-auto space-y-5 flex-1">
-                <!-- 雲端同步狀態與重新整理列 -->
                 <div class="flex items-center justify-between bg-[#F8EFE0] border border-[#E6D5B8] rounded-xl px-3 py-2 text-xs">
                     <span id="cloud-sync-status" class="font-bold text-[#6E5641] flex items-center gap-1.5">
                         <i class="fa-solid fa-cloud text-[#2E7D6B]"></i> 準備載入排行榜...
@@ -461,7 +475,35 @@
         </div>
     </div>
 
-    <!-- ==================== 5. 遊戲玩法說明彈窗 ==================== -->
+    <!-- ==================== 5. 隨手冷笑話 / 無聊小問題彩蛋彈窗 ==================== -->
+    <div id="joke-modal" class="hidden fixed inset-0 z-50 bg-[#2C221B]/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="paper-card w-full max-w-md rounded-3xl p-6 relative border-2 border-[#E4C483]">
+            <div class="flex items-center justify-between mb-3">
+                <span id="joke-tag" class="bg-[#FFF3CD] text-[#7A5200] border border-[#F0D37B] px-3 py-1 rounded-full text-xs font-black">
+                    🌿 路邊樹叢的無聊小問題
+                </span>
+                <button id="btn-close-joke" class="w-8 h-8 rounded-full bg-[#EFE1C6] text-[#4A3B32] flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p id="joke-question" class="text-base sm:text-lg font-black text-[#3D2E25] leading-relaxed mb-4">
+                題目載入中...
+            </p>
+            <div id="joke-answer" class="hidden bg-[#F5EFE6] border-l-4 border-[#E87A3E] p-3.5 rounded-r-xl text-sm text-[#4A3B32] font-bold leading-relaxed mb-4">
+                答案
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+                <button id="btn-reveal-joke" class="flex-1 py-2.5 px-4 rounded-xl bg-[#D65A24] hover:bg-[#B84A14] text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+                    👀 看答案 / 互動回應
+                </button>
+                <button id="btn-next-joke" class="py-2.5 px-4 rounded-xl bg-[#EFE1C6] hover:bg-[#E2CEAA] text-[#4A3B32] font-bold text-xs sm:text-sm transition cursor-pointer">
+                    🔄 換一題
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 6. 遊戲玩法說明彈窗 ==================== -->
     <div id="help-modal" class="hidden fixed inset-0 z-50 bg-[#2C221B]/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="paper-card w-full max-w-md rounded-3xl p-6 relative">
             <div class="flex items-center justify-between mb-4">
@@ -473,19 +515,19 @@
                 </button>
             </div>
             <div class="space-y-3 text-sm text-[#5C4938] leading-relaxed">
-                <p>從<strong>屏東車站</strong>出發，展開一趟結合<strong>屏東文化資產</strong>與<strong>地方創生政策</strong>的散步小旅行：</p>
+                <p>從<strong>屏東車站</strong>出發，展開結合<strong>屏東文化資產</strong>、<strong>校園文化</strong>與<strong>地方創生政策</strong>的散步小旅行：</p>
                 <ul class="space-y-2 bg-[#F8EFE0] p-3.5 rounded-2xl border border-[#E6D5B8]">
                     <li class="flex items-start gap-2">
                         <span class="font-black text-[#D65A24]">1.</span>
-                        <span><strong>自由移動：</strong>點擊地圖上的任何地標建築，或使用鍵盤方向鍵（WASD）、右下角虛擬方向鍵操控小旅人。</span>
+                        <span><strong>集滿 9 枚文化印章：</strong>走訪 9 大代表據點並答對隨堂考，即可解鎖探索家證書與最想參訪景點投票。</span>
                     </li>
                     <li class="flex items-start gap-2">
                         <span class="font-black text-[#D65A24]">2.</span>
-                        <span><strong>認識四大文化分類：</strong>走訪<strong>歷史建築、產業文化、族群文化、民俗信仰</strong> 7 大代表據點，查看地址、故事與文化政策。</span>
+                        <span><strong>地圖隱藏彩蛋：</strong>隨手點擊地圖上的<strong>樹叢花草</strong>、<strong>小吃攤車</strong>（肉圓、冷熱冰、紅豆餅）或<strong>散步路人</strong>，會觸發趣味冷笑話與日常對話！</span>
                     </li>
                     <li class="flex items-start gap-2">
                         <span class="font-black text-[#D65A24]">3.</span>
-                        <span><strong>集章與玩家回饋：</strong>集滿 7 個紀念章即可領取探索家證書，並票選最想參訪景點、留下心得與想體驗的活動！</span>
+                        <span><strong>多人雲端共創：</strong>點擊「共創景點」推薦你喜歡的屏東據點，所有人手機都會即時同步看到。</span>
                     </li>
                 </ul>
             </div>
@@ -499,14 +541,14 @@
         /**
          * ==========================================
          * ★ 雲端 Google 試算表設定區 ★
-         * 請將 Google Apps Script 部署後的網頁應用程式網址貼在下方單引號內
+         * 請將你原本的 Google Apps Script 網址貼在下方單引號內
          * ==========================================
          */
         const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyooTX_qt3UIRjspSSTDnil7EsxXj-UofQElcrsmfXNbM_cij7_JET7kddtHpSMLpJbMA/exec';
 
         /**
          * ==========================================
-         * 1. 四大文化分類樣式設定
+         * 1. 七大文化分類樣式設定
          * ==========================================
          */
         const CATEGORY_STYLES = {
@@ -514,13 +556,14 @@
             '產業文化': { bg: '#FEF3E2', text: '#B4691E', dot: '#D9822B' },
             '族群文化': { bg: '#E6F4F1', text: '#2E7D6B', dot: '#2E7D6B' },
             '民俗信仰': { bg: '#E8F1FA', text: '#2B6CB0', dot: '#2B6CB0' },
+            '文化教育': { bg: '#EFEAFE', text: '#5B4699', dot: '#6D59A8' },
             '影視藝文': { bg: '#F3E8FF', text: '#6B21A8', dot: '#7E22CE' },
             '自然地景': { bg: '#DCFCE7', text: '#166534', dot: '#15803D' }
         };
 
         /**
          * ==========================================
-         * 2. 屏東 7 大文化地標資料庫
+         * 2. 屏東 9 大核心文化地標資料庫（整合屏大與屏科大）
          * ==========================================
          */
         const CORE_LANDMARKS = [
@@ -532,20 +575,15 @@
                 tag: '鐵道門戶與城市記憶',
                 address: '屏東縣屏東市光復路43號',
                 color: '#8C583A',
-                roofColor: '#5E3A24',
                 icon: 'fa-train',
                 rx: 0.28,
                 ry: 0.44,
                 isCore: true,
-                story: '屏東車站自日治時期「阿緱驛」設站以來，便是屏東平原對外聯繫的重要門戶。歷經木造站房、戰後水泥站體到今日高架化綠建築新站，見證了百年鐵道運輸與驛前商圈的繁華變遷，也是旅人走入屏東文化的第一站。',
-                policy: '【公共運輸與文化廊道串聯政策】屏東縣政府以車站為「大博物館」文化路徑起點，整合縣內公車與觀光接駁路線，讓旅客從抵達屏東的第一刻起，就能無縫串聯山海與平原的文化場館。',
+                story: '1913年隨縱貫鐵路延伸至阿緱而設站，百年來見證屏東糖業、農業物資與無數遊子往返的記憶。高架化後成為串聯山海線與市區文化場館的觀光門戶。',
+                policy: '【公共運輸與文化廊道串聯政策】透過「屏東文化路徑」整合鐵道交通節點，讓旅客一出站就能步行或轉乘接駁串聯周邊文資場域。',
                 quiz: {
-                    question: '屏東車站最早在日治時期設站時，曾被稱為什麼驛站？',
-                    options: [
-                        'A. 阿緱驛',
-                        'B. 恆春驛',
-                        'C. 東港驛'
-                    ],
+                    question: '屏東車站最早在日治時期設站時，當時的舊地名叫什麼？',
+                    options: ['A. 阿緱驛（阿猴）', 'B. 恆春驛', 'C. 東港驛'],
                     answerIndex: 0,
                     explanation: '答對了！屏東古稱「阿緱」，日治時期設站時名為阿緱驛，是屏東現代化發展的起點！'
                 }
@@ -558,22 +596,17 @@
                 tag: '眷村保存與文創聚落',
                 address: '屏東縣屏東市青島街106號',
                 color: '#C85A32',
-                roofColor: '#9E4220',
                 icon: 'fa-house-chimney-window',
-                rx: 0.22,
+                rx: 0.20,
                 ry: 0.24,
                 isCore: true,
-                story: '最初為日治時期屏東飛行場的軍官宿舍群，戰後成為國軍將領與眷屬居住的眷村。紅磚矮牆、黑瓦木造建築與巷弄間的老樹，交織出濃厚的人情味。如今聚集了獨立書店、特色餐飲、工藝選物與原民文創品牌，成為全台規模最大的日式歷史建築群生活園區。',
-                policy: '【文化資產修復與地方創生育成】採取「以修代租」與「文創品牌進駐輔導」政策，讓老屋不再只是靜態標本，而是讓青年創業者與在地品牌進駐，形成充滿活力的文創產業聚落。',
+                story: '橫跨日治時期屏東飛行場軍官宿舍與戰後眷村歷史，保留全台規模最大的日式木造歷史建築群，巷弄間充滿老樹、紅磚牆與生活故事。',
+                policy: '【文化資產修復與地方創生育成】推動「以修代租」與文創品牌進駐政策，讓歷史建築從靜態保存轉型為結合設計、書店與飲食的生活聚落。',
                 quiz: {
-                    question: '勝利星村的歷史建築群，最早是為了哪個單位的人員所興建的官舍？',
-                    options: [
-                        'A. 屏東糖廠製糖技師',
-                        'B. 日治時期屏東飛行場軍官',
-                        'C. 阿里山林業鐵路員工'
-                    ],
+                    question: '勝利星村讓文創品牌參與老屋維護並折抵租金的政策稱為什麼？',
+                    options: ['A. 拆舊建新', 'B. 以修代租', 'C. 全區封閉保存'],
                     answerIndex: 1,
-                    explanation: '完全正確！這裡最早是日治時期屏東飛行場的軍官宿舍群，戰後延續為眷村，見證了跨越時代的生活記憶。'
+                    explanation: '完全正確！透過「以修代租」政策，讓青年創業者與在地品牌進駐，使老屋重新充滿生活活力。'
                 }
             },
             {
@@ -584,22 +617,17 @@
                 tag: '百年文教古蹟',
                 address: '屏東縣屏東市勝利路38號',
                 color: '#B54434',
-                roofColor: '#8C3124',
                 icon: 'fa-landmark',
-                rx: 0.16,
-                ry: 0.61,
+                rx: 0.15,
+                ry: 0.59,
                 isCore: true,
-                story: '創建於清嘉慶20年（1815年），是屏東平原最早的高等學府，培育了無數在地文人學子。日治時期曾改建為孔廟，紅牆綠瓦、燕尾脊與典雅的庭院格局，展現出傳統閩南書院建築的莊嚴與書香氣息，至今仍是每年舉辦祭孔大典與藝文雅集的重要場所。',
-                policy: '【有形與無形文化資產傳承】不僅用心維護縣定古蹟的傳統建築工藝，更結合傳統禮樂祭典與現代藝文展演，讓百年書院持續發揮教育與文化傳承的精神。',
+                story: '創建於清嘉慶20年（1815年），原名「屏山書院」，日治時期改祀孔子成為屏東孔廟。紅牆燕尾與古樸講堂見證屏東兩百年的文教傳統。',
+                policy: '【有形與無形文化資產傳承】結合古蹟修復再利用與儒學禮樂教育推廣，定期舉辦祭孔大典與青少年文化走讀。',
                 quiz: {
-                    question: '創建於清嘉慶年間的「屏東書院」，後來在日治時期改建並兼作哪種祭祀與文教場所？',
-                    options: [
-                        'A. 孔廟',
-                        'B. 媽祖廟',
-                        'C. 城隍廟'
-                    ],
+                    question: '屏東書院最早在清代建立時的名稱為何？',
+                    options: ['A. 屏山書院', 'B. 鳳儀書院', 'C. 藍田書院'],
                     answerIndex: 0,
-                    explanation: '答對了！屏東書院於日治時期改建為孔廟，至今每年教師節仍會在此舉行隆重的祭孔釋奠大典。'
+                    explanation: '答對了！屏東書院原名「屏山書院」，日治時期改建為孔廟，至今每年仍舉行祭孔釋奠大典。'
                 }
             },
             {
@@ -610,72 +638,99 @@
                 tag: '工業遺產活化',
                 address: '屏東縣屏東市菸廠路1號',
                 color: '#D9822B',
-                roofColor: '#A65D17',
                 icon: 'fa-industry',
-                rx: 0.46,
-                ry: 0.42,
+                rx: 0.45,
+                ry: 0.44,
                 isCore: true,
-                story: '建於1936年的「屏東菸葉廠」，曾是台灣最大的菸葉加工廠，見證了屏東菸業的黃金歲月。隨著菸業專賣制度結束而閒置多年後，透過精心修復與空間再造，保留了巨大的複薰加工機具與歷史建築紋理，華麗轉身為結合菸葉博物館、客家館、原民館與沉浸式光影展覽的文化基地。',
-                policy: '【工業遺產保存與博物館群政策】屏東縣政府以「修舊如舊、新舊共融」理念，將歷史工業廠房轉型為大型文化場域，串聯在地客家與原住民族文化記憶，打造南台灣最具代表性的沉浸式藝文新地標。',
+                story: '前身為1936年設立的「屏東菸葉廠」，曾是南台灣菸葉薰製與複薰的重要工業基地。高挑的鋸齒廠房與鍋爐設備完整記錄台灣專賣產業史。',
+                policy: '【工業遺產保存與博物館群政策】以「修舊如舊、新舊共融」理念，將歷史廠房轉型為沉浸式博物館群，結合科技藝術展演與屏東工藝常設展。',
                 quiz: {
                     question: '屏菸1936文化基地的前身，在日治時期是哪一種產業的重要加工廠？',
-                    options: [
-                        'A. 屏東菸葉加工廠',
-                        'B. 屏東鳳梨罐頭廠',
-                        'C. 屏東遠洋造船廠'
-                    ],
+                    options: ['A. 屏東菸葉加工廠', 'B. 屏東鳳梨罐頭廠', 'C. 屏東遠洋造船廠'],
                     answerIndex: 0,
                     explanation: '答對了！屏菸前身為建於1936年的屏東菸葉廠，內部至今仍完整保留壯觀的菸葉複薰機具！'
                 }
             },
             {
+                id: 'nptu',
+                name: '國立屏東大學',
+                shortName: '屏東大學',
+                category: '文化教育',
+                tag: '屏東學與青年地方創生',
+                address: '屏東縣屏東市民生路4-18號',
+                color: '#6D59A8',
+                icon: 'fa-graduation-cap',
+                rx: 0.51,
+                ry: 0.28,
+                isCore: true,
+                story: '融合師範教育、商業管理與人文藝術底蘊，校園鄰近市區生活圈。師生長期投入地方田野調查、數位伴讀與文創設計實踐。',
+                policy: '【大學社會責任（USR）與屏東學】深耕在地文化研究與社區營造，培育文創行政、文化資產保存與在地策展青年人才。',
+                quiz: {
+                    question: '國立屏東大學透過哪類課程與計畫積極連結在地文化與社區？',
+                    options: ['A. 大學社會責任（USR）與屏東學', 'B. 深海石油探勘計畫', 'C. 極地冰川研究'],
+                    answerIndex: 0,
+                    explanation: '答對了！屏大師生透過USR計畫與「屏東學」課程深入社區田調，為地方文化注入青年創意！'
+                }
+            },
+            {
                 id: 'liudui',
                 name: '六堆客家文化園區',
-                shortName: '六堆客家文化園區',
+                shortName: '六堆客家園區',
                 category: '族群文化',
                 tag: '客庄生活與生態博物館',
                 address: '屏東縣內埔鄉信義路588號',
                 color: '#2E7D6B',
-                roofColor: '#1E594B',
                 icon: 'fa-umbrella-beach',
-                rx: 0.70,
-                ry: 0.50,
+                rx: 0.68,
+                ry: 0.45,
                 isCore: true,
-                story: '位於內埔鄉，為保存與展現高屏「六堆」客家人拓墾歷史與生活智慧的重要園區。建築以象徵客家斗笠與大武山意象的「傘架聚落」聞名，園區內完整重現傳統菸樓、礱間（碾米廠）、客家夥房與田園地景，讓民眾親身感受客庄敬字惜紙與勤儉耕讀的文化底蘊。',
-                policy: '【客家文化保存與客庄生活美學】透過生態博物館概念串聯屏東客庄聚落，推廣客家八音、藍染工藝、盤花體驗與客語沉浸教育，讓傳統客家智慧融入當代生活體驗。',
+                story: '坐落於內埔客庄，標誌性的六座巨型「傘架聚落」建築象徵大武山下客家族群開基拓墾、遮風擋雨與晴耕雨讀的生活智慧。',
+                policy: '【客家文化保存與客庄生活美學】保存高屏六堆十二鄉區客庄聚落記憶，推廣藍染、盤花、客語文化與生態田園體驗。',
                 quiz: {
-                    question: '六堆客家文化園區最具代表性的地景建築，是以什麼造型為設計意象？',
-                    options: [
-                        'A. 傘架聚落（象徵斗笠與遮蔭）',
-                        'B. 玻璃金字塔',
-                        'C. 跨海大橋'
-                    ],
+                    question: '六堆客家文化園區最具代表性的地標建築，是以什麼造型為設計意象？',
+                    options: ['A. 傘架聚落（象徵斗笠與遮蔭）', 'B. 巨型玻璃金字塔', 'C. 跨海大橋'],
                     answerIndex: 0,
-                    explanation: '答對了！六堆客家文化園區以「傘架聚落」為核心地標，象徵為大地與客庄文化撐起保護傘，同時具備節能遮蔭功能！'
+                    explanation: '答對了！六堆客家文化園區以「傘架聚落」為核心地標，象徵為客庄大地撐起保護傘！'
+                }
+            },
+            {
+                id: 'npust',
+                name: '國立屏東科技大學',
+                shortName: '屏東科技大學',
+                category: '文化教育',
+                tag: '大武山下的森林校園與里山文化',
+                address: '屏東縣內埔鄉學府路1號',
+                color: '#5B4699',
+                icon: 'fa-tree',
+                rx: 0.80,
+                ry: 0.56,
+                isCore: true,
+                story: '依傍北大武山麓，擁有全台最遼闊的綠色森林校園。從熱帶農業科技、野生動物保育到農村社區營造，展現人與土地共生的力量。',
+                policy: '【農業文化與生態保育永續】結合熱帶農業知識、野生動物救傷教育與農村地方創生，協助屏東特色農產與里山文化永續發展。',
+                quiz: {
+                    question: '屏科大校園位在屏東哪座著名山脈的山腳下？',
+                    options: ['A. 北大武山', 'B. 阿里山', 'C. 陽明山'],
+                    answerIndex: 0,
+                    explanation: '完全正確！屏科大依傍著屏東聖山「北大武山」，擁有豐富的森林生態與農業文化底蘊！'
                 }
             },
             {
                 id: 'sandimen',
                 name: '三地門鄉原住民文化館',
-                shortName: '三地門原住民文化館',
+                shortName: '三地門文化館',
                 category: '族群文化',
                 tag: '排灣與魯凱工藝之鄉',
                 address: '屏東縣三地門鄉中正路二段110號',
                 color: '#3A8E7E',
-                roofColor: '#256156',
                 icon: 'fa-feather',
-                rx: 0.78,
-                ry: 0.23,
+                rx: 0.77,
+                ry: 0.22,
                 isCore: true,
-                story: '坐落於大武山麓的三地門鄉，是排灣族與魯凱族文化匯聚的「工藝之鄉」。館內典藏並展示原住民族傳統木雕、石板屋建築工藝、琉璃珠、青銅刀與華麗的傳統服飾，呈現原住民族與山林萬物共生的精神世界與工藝美學。',
-                policy: '【原住民族工藝傳承與部落文化永續】支持部落工藝師駐館創作與技藝傳習，串聯屏東原鄉地方文化館網絡，推動原住民傳統知識體系與當代文創設計的跨世代交流。',
+                story: '位於排灣族與魯凱族文化重鎮，館舍以傳統石板屋與百步蛇、陶壺圖騰為靈感，展現琉璃珠、青銅刀、木雕與月桃編織工藝。',
+                policy: '【原住民族工藝傳承與部落文化永續】推動「山線原鄉館舍串聯」，支持部落工藝師駐館創作與原住民族傳統知識傳承。',
                 quiz: {
                     question: '素有「工藝之鄉」美譽的三地門鄉，主要以哪兩個原住民族群的傳統工藝聞名？',
-                    options: [
-                        'A. 排灣族與魯凱族',
-                        'B. 泰雅族與賽夏族',
-                        'C. 達悟族與噶瑪蘭族'
-                    ],
+                    options: ['A. 排灣族與魯凱族', 'B. 泰雅族與賽夏族', 'C. 達悟族與噶瑪蘭族'],
                     answerIndex: 0,
                     explanation: '太棒了！三地門鄉是排灣族與魯凱族的重要聚落，琉璃珠、木雕與石板工藝都極具代表性！'
                 }
@@ -688,20 +743,15 @@
                 tag: '迎王祭典與造船工藝',
                 address: '屏東縣東港鎮船頭路9號',
                 color: '#2B6CB0',
-                roofColor: '#1E4E8C',
                 icon: 'fa-ship',
-                rx: 0.42,
-                ry: 0.67,
+                rx: 0.38,
+                ry: 0.68,
                 isCore: true,
-                story: '位於東港鎮，以國家重要民俗「東港迎王平安祭典」為主題，是全台首座以王船信仰與造船工藝為核心的文化館。館內不僅典藏由東港造船匠師依古法打造的實體王船，更透過沉浸式劇場重現「代天巡狩、祈安逐疫」的海洋信仰與匠師精神。',
-                policy: '【無形文化資產保存與海洋文化推廣】將三年一科的迎王祭典轉化為常設性文化教育場域，保存傳統木造王船工藝與科儀紀錄，展現屏東深厚的海洋民俗信仰底蘊。',
+                story: '位於屏南東港海濱，建築外觀融入海洋波浪與船帆意象，館內典藏由國寶級造船匠師依古法打造的巨型木造王船，呈現百年迎王平安祭典文化。',
+                policy: '【無形文化資產保存與海洋文化推廣】平衡屏北與屏南文化資源，將無形文化資產「東港迎王」轉化為全年可體驗的海洋信仰博物館。',
                 quiz: {
                     question: '屏東王船文化館坐落於哪個沿海鄉鎮，並以當地著名的「迎王平安祭典」為核心主題？',
-                    options: [
-                        'A. 東港鎮',
-                        'B. 里港鄉',
-                        'C. 高樹鄉'
-                    ],
+                    options: ['A. 東港鎮', 'B. 里港鄉', 'C. 高樹鄉'],
                     answerIndex: 0,
                     explanation: '完全正確！屏東王船文化館位於東港鎮，完整保存並展現了東港迎王祭典與傳統造船匠師工藝！'
                 }
@@ -710,7 +760,131 @@
 
         /**
          * ==========================================
-         * 3. 音效合成器 (Tone.js)
+         * 3. 組員彩蛋資料庫（街角小店、NPC、樹叢冷笑話）
+         * ==========================================
+         */
+        const DECOR_SHOPS = [
+            {
+                name: '屏東肉圓老店',
+                emoji: '🥟',
+                rx: 0.30,
+                ry: 0.56,
+                lines: [
+                    '老闆喊：「屏東肉圓是用蒸的！記得留一點醬汁最後加清湯喝才道地！」',
+                    '無聊小問題：如果肉圓跟碗粿同時掉進湯裡，你會先夾哪一個？'
+                ]
+            },
+            {
+                name: '潮州冷熱冰攤',
+                emoji: '🍧',
+                rx: 0.57,
+                ry: 0.67,
+                lines: [
+                    '店員叮嚀：「吃冷熱冰千萬不要攪拌！要從邊邊由下往上舀，湯圓才不會變硬喔！」',
+                    '冷笑話時間：為什麼冷熱冰永遠不會吵架？因為它們已經『融』為一體了！'
+                ]
+            },
+            {
+                name: '萬丹紅豆餅車',
+                emoji: '🥮',
+                rx: 0.48,
+                ry: 0.59,
+                lines: [
+                    '剛出爐的紅豆餅熱騰騰！「咬下去會爆漿，小心燙到舌頭喔～」',
+                    '日常靈魂拷問：紅豆餅你到底是『紅豆派』還是『奶油派』？'
+                ]
+            }
+        ];
+
+        const NATURE_PROPS = [
+            { type: 'tree', rx: 0.11, ry: 0.35 },
+            { type: 'bush', rx: 0.12, ry: 0.48 },
+            { type: 'palm', rx: 0.24, ry: 0.65 },
+            { type: 'flower', rx: 0.37, ry: 0.34 },
+            { type: 'bush', rx: 0.38, ry: 0.21 },
+            { type: 'tree', rx: 0.62, ry: 0.27 },
+            { type: 'flower', rx: 0.59, ry: 0.50 },
+            { type: 'palm', rx: 0.69, ry: 0.64 },
+            { type: 'tree', rx: 0.87, ry: 0.39 },
+            { type: 'bush', rx: 0.86, ry: 0.68 }
+        ];
+
+        const NPCS = [
+            {
+                name: '屏大文創系同學',
+                color: '#e07a5f',
+                rx: 0.47, ry: 0.36,
+                vx: 0.015, vy: 0.008,
+                minX: 0.42, maxX: 0.55, minY: 0.32, maxY: 0.40,
+                dialog: '「剛下課要去屏東車站搭車，順便思考晚餐要吃什麼，你午餐吃飽了嗎？」'
+            },
+            {
+                name: '勝利星村散步阿公',
+                color: '#5c80bc',
+                rx: 0.24, ry: 0.33,
+                vx: -0.012, vy: 0.008,
+                minX: 0.18, maxX: 0.30, minY: 0.28, maxY: 0.38,
+                dialog: '「以前這裡都是老眷村，現在週末好多年輕人來拍照喝咖啡，真熱鬧！」'
+            },
+            {
+                name: '屏科大保育志工',
+                color: '#4a934a',
+                rx: 0.74, ry: 0.52,
+                vx: 0.012, vy: -0.009,
+                minX: 0.68, maxX: 0.82, minY: 0.48, maxY: 0.60,
+                dialog: '「屏科大校園超大，騎車從校門口到系館有時候像在跨縣市旅行！」'
+            },
+            {
+                name: '東港海風旅人',
+                color: '#d99b26',
+                rx: 0.44, ry: 0.72,
+                vx: 0.014, vy: 0.005,
+                minX: 0.34, maxX: 0.52, minY: 0.68, maxY: 0.76,
+                dialog: '「吹著屏南的海風看王船文化館，等一下還想去華僑市場吃生魚片！」'
+            }
+        ];
+
+        const SILLY_JOKES = [
+            {
+                tag: '🥗 靈魂日常拷問',
+                q: '今天午餐你吃什麼？如果現在變出一碗屏東蒸肉圓跟一顆萬丹紅豆餅，你選哪一個？',
+                a: '不管選哪一個，在屏東都要配一杯微糖去冰手搖飲才算完整的一餐！'
+            },
+            {
+                tag: '🧊 屏東冷笑話',
+                q: '為什麼屏東的太陽每天都這麼熱情，從來不請假？',
+                a: '因為它怕一請假，大家就忘記屏東是『太陽的故鄉』了！（冷到需要穿外套）'
+            },
+            {
+                tag: '🧠 腦筋急轉彎',
+                q: '什麼東西越洗越髒，不洗反而很乾淨？',
+                a: '答案是：『水』！（就像萬年溪整治後越來越清澈一樣～）'
+            },
+            {
+                tag: '🌿 路邊草叢的悄悄話',
+                q: '你已經點了這叢草好幾下，猜猜小草現在心裡在想什麼？',
+                a: '小草說：『別再戳我啦，我只是負責讓屏東地圖看起來很綠的裝飾品！』'
+            },
+            {
+                tag: '🧠 腦筋急轉彎',
+                q: '哪一種『門』永遠關不起來，但大家都搶著去拍照？',
+                a: '答案是：『三地門』！（還有勝利星村的開放式老屋大門～）'
+            },
+            {
+                tag: '🍜 宵夜選擇困難症',
+                q: '半夜十二點肚子餓，鹹酥雞、韓式炸雞跟超商微波食品，你會選誰？',
+                a: '小孩子才做選擇，但記得點餐備註『不加蔥、不洋蔥、不要辣』剛剛好！'
+            },
+            {
+                tag: '🧊 台灣地理冷笑話',
+                q: '為什麼火車開到屏東車站後，常常被大家稱為『溫暖的終點站』？',
+                a: '因為一下車就感受到南台灣 30 度的熱風撲面而來！'
+            }
+        ];
+
+        /**
+         * ==========================================
+         * 4. 音效合成器 (Tone.js)
          * ==========================================
          */
         class SoundEffects {
@@ -735,8 +909,7 @@
                 if (!this.enabled || !this.initialized) return;
                 try {
                     const notes = ['C5', 'D5', 'E5', 'G5'];
-                    const note = notes[Math.floor(Math.random() * notes.length)];
-                    this.synth.triggerAttackRelease(note, '32n');
+                    this.synth.triggerAttackRelease(notes[Math.floor(Math.random() * notes.length)], '32n');
                 } catch (e) {}
             }
             playOpenModal() {
@@ -771,9 +944,7 @@
                     const now = Tone.now();
                     const melody = ['C5', 'E5', 'G5', 'C6', 'G5', 'C6'];
                     const times = [0, 0.12, 0.24, 0.36, 0.52, 0.66];
-                    melody.forEach((n, idx) => {
-                        this.synth.triggerAttackRelease(n, '8n', now + times[idx]);
-                    });
+                    melody.forEach((n, idx) => this.synth.triggerAttackRelease(n, '8n', now + times[idx]));
                 } catch (e) {}
             }
         }
@@ -781,13 +952,13 @@
 
         /**
          * ==========================================
-         * 4. 雲端 Google 試算表與本機快取資料管理
+         * 5. 雲端 Google 試算表與本機快取資料管理
          * ==========================================
          */
         const STORAGE_KEYS = {
-            CUSTOM_LANDMARKS: 'pt_culture_custom_landmarks_cloud_v1',
-            VOTES: 'pt_culture_votes_cloud_v1',
-            FEEDBACKS: 'pt_culture_feedbacks_cloud_v1'
+            CUSTOM_LANDMARKS: 'pt_culture_custom_landmarks_cloud_v2',
+            VOTES: 'pt_culture_votes_cloud_v2',
+            FEEDBACKS: 'pt_culture_feedbacks_cloud_v2'
         };
 
         let cachedCustomLandmarks = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_LANDMARKS) || '[]');
@@ -822,7 +993,6 @@
             }
         }
 
-        // 從 Google 試算表拉取最新排行榜、留言、共創景點與累積人次
         async function syncFromCloud(isInitialVisit = false) {
             const url = GOOGLE_SCRIPT_URL.trim();
             if (!url) {
@@ -873,7 +1043,6 @@
             }
         }
 
-        // 傳送資料至 Google 試算表 (使用 text/plain 避免 CORS 預檢錯誤)
         async function postToCloud(payload) {
             const url = GOOGLE_SCRIPT_URL.trim();
             if (!url) return false;
@@ -894,13 +1063,12 @@
 
         /**
          * ==========================================
-         * 5. 遊戲核心狀態與畫布初始化
+         * 6. 遊戲核心狀態與畫布初始化
          * ==========================================
          */
         const canvas = document.getElementById('mapCanvas');
         const ctx = canvas.getContext('2d');
         const container = document.getElementById('game-container');
-
         const START_POS = { rx: 0.28, ry: 0.51 };
 
         const gameState = {
@@ -910,6 +1078,12 @@
             isPickingMapCoord: false,
             pendingCustomCoord: null,
             selectedVoteLandmarkId: 'station',
+            floatingBubble: {
+                text: '歡迎從屏東車站出發！點地標集章，或點樹叢、小吃攤與路人找彩蛋～',
+                rx: 0.28,
+                ry: 0.42,
+                timer: 7
+            },
             player: {
                 rx: START_POS.rx,
                 ry: START_POS.ry,
@@ -926,10 +1100,14 @@
             clouds: [
                 { rx: 0.15, ry: 0.13, scale: 1.0, speed: 0.007 },
                 { rx: 0.58, ry: 0.11, scale: 0.85, speed: 0.005 },
-                { rx: 0.88, ry: 0.38, scale: 1.05, speed: 0.006 }
+                { rx: 0.88, ry: 0.35, scale: 1.05, speed: 0.006 }
             ],
             stepSoundTimer: 0
         };
+
+        function showFloatingBubble(text, rx, ry) {
+            gameState.floatingBubble = { text, rx, ry, timer: 6 };
+        }
 
         function resizeCanvas() {
             const rect = container.getBoundingClientRect();
@@ -942,7 +1120,7 @@
 
         /**
          * ==========================================
-         * 6. UI 介面渲染與更新邏輯
+         * 7. UI 介面渲染與更新邏輯
          * ==========================================
          */
         function updateHeaderUI() {
@@ -955,9 +1133,9 @@
                 const dot = document.createElement('div');
                 dot.title = `${lm.shortName}（${isCollected ? '已集章' : '未探索'}）`;
                 dot.className = isCollected
-                    ? 'w-5 h-5 rounded-full bg-[#D65A24] text-white flex items-center justify-center text-[10px] shadow-xs transition-transform scale-105'
-                    : 'w-5 h-5 rounded-full bg-[#E5D3B3] text-[#9E8468] flex items-center justify-center text-[10px]';
-                dot.innerHTML = isCollected ? '<i class="fa-solid fa-check"></i>' : '<i class="fa-solid fa-stamp opacity-50"></i>';
+                    ? 'w-4 h-4 rounded-full bg-[#D65A24] text-white flex items-center justify-center text-[9px] shadow-xs'
+                    : 'w-4 h-4 rounded-full bg-[#E5D3B3] text-[#9E8468] flex items-center justify-center text-[9px]';
+                dot.innerHTML = isCollected ? '<i class="fa-solid fa-check"></i>' : '•';
                 headerStamps.appendChild(dot);
             });
 
@@ -981,7 +1159,7 @@
                 }`;
                 btn.innerHTML = `
                     <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${catStyle.dot};"></span>
-                    <span>${lm.shortName}</span>
+                    <span>${escapeHTML(lm.shortName)}</span>
                     ${isCollected ? '<i class="fa-solid fa-circle-check text-[#D65A24] text-[10px]"></i>' : ''}
                 `;
                 btn.addEventListener('click', () => {
@@ -994,7 +1172,7 @@
 
         function movePlayerToLandmark(landmark) {
             gameState.player.targetRx = landmark.rx;
-            gameState.player.targetRy = Math.min(0.90, landmark.ry + 0.06);
+            gameState.player.targetRy = Math.min(0.88, landmark.ry + 0.055);
             gameState.player.targetLandmarkId = landmark.id;
         }
 
@@ -1023,7 +1201,33 @@
             tagEl.textContent = landmark.tag || (landmark.author ? `共創推薦人：${landmark.author}` : '玩家共創文化據點');
             titleEl.textContent = landmark.name;
             addressEl.textContent = landmark.address || '屏東縣（玩家共創推薦地點）';
-            storyEl.textContent = landmark.story;
+
+            // 支援多名玩家推薦同一景點時，A 的故事在最上方、B 的推薦理由接在下面
+            storyEl.innerHTML = '';
+            if (landmark.stories && landmark.stories.length > 0) {
+                landmark.stories.forEach((item, idx) => {
+                    const entry = document.createElement('div');
+                    if (idx > 0) {
+                        entry.className = 'mt-3 pt-3 border-t border-dashed border-[#DFC9A6]';
+                    }
+                    const badge = document.createElement('div');
+                    badge.className = 'text-xs font-black text-[#2E7D6B] mb-1 flex items-center gap-1';
+                    badge.innerHTML = `<i class="fa-solid fa-user-pen"></i> 推薦人 #${idx + 1}：`;
+                    const authorSpan = document.createElement('span');
+                    authorSpan.textContent = item.author || '屏東文化旅人';
+                    badge.appendChild(authorSpan);
+
+                    const bodyP = document.createElement('p');
+                    bodyP.className = 'text-sm sm:text-base text-[#4A3B32] leading-relaxed';
+                    bodyP.textContent = item.text;
+
+                    entry.appendChild(badge);
+                    entry.appendChild(bodyP);
+                    storyEl.appendChild(entry);
+                });
+            } else {
+                storyEl.textContent = landmark.story;
+            }
 
             if (landmark.policy) {
                 policySection.classList.remove('hidden');
@@ -1143,7 +1347,7 @@
 
         /**
          * ==========================================
-         * 7. 通關證書與玩家回饋視窗（雲端同步送出）
+         * 8. 通關證書與玩家回饋視窗（雲端同步送出）
          * ==========================================
          */
         function showVictoryModal() {
@@ -1155,7 +1359,7 @@
                 const item = document.createElement('div');
                 item.className = 'flex flex-col items-center gap-1 p-1.5 rounded-xl bg-white border border-[#E6D5B8] text-center';
                 item.innerHTML = `
-                    <div class="w-8 h-8 rounded-full text-white flex items-center justify-center text-xs shadow-xs" style="background-color: ${lm.color};">
+                    <div class="w-7 h-7 rounded-full text-white flex items-center justify-center text-xs shadow-xs" style="background-color: ${lm.color};">
                         <i class="fa-solid ${lm.icon}"></i>
                     </div>
                     <span class="text-[10px] font-black text-[#4A3B32] leading-tight line-clamp-1">${lm.shortName}</span>
@@ -1218,7 +1422,6 @@
             const landmarkName = chosenLm ? chosenLm.name : '屏東文化景點';
             const category = chosenLm ? chosenLm.category : '歷史建築';
 
-            // 1. 立即更新本地畫面快取
             cachedVotes[targetId] = (cachedVotes[targetId] || 0) + 1;
             if (content) {
                 cachedFeedbacks.unshift({
@@ -1230,7 +1433,6 @@
             }
             saveLocalCache();
 
-            // 2. 傳送至 Google 試算表
             await postToCloud({
                 action: 'submitFeedback',
                 landmarkId: targetId,
@@ -1253,13 +1455,13 @@
 
         /**
          * ==========================================
-         * 8. 心願榜與共創地圖（智慧方位配置 + 雲端同步）
+         * 9. 心願榜、共創地圖與隨手冷笑話彩蛋
          * ==========================================
          */
         function openLeaderboardModal() {
             document.getElementById('leaderboard-modal').classList.remove('hidden');
             renderLeaderboardContent();
-            syncFromCloud(); // 開啟時向 Google 試算表拉取所有玩家最新票數
+            syncFromCloud();
         }
 
         function renderLeaderboardContent() {
@@ -1310,7 +1512,7 @@
             if (cachedFeedbacks.length === 0) {
                 wallEl.innerHTML = `
                     <div class="text-center py-4 px-3 rounded-2xl bg-[#F8EFE0] border border-dashed border-[#DFC9A6] text-xs text-[#8C735B]">
-                        尚未有玩家文字留言，集滿 7 個文化印章後即可在通關視窗自由留下心得與想體驗的活動！
+                        尚未有玩家文字留言，集滿 9 個文化印章後即可在通關視窗自由留下心得與想體驗的活動！
                     </div>
                 `;
             } else {
@@ -1341,17 +1543,17 @@
         }
 
         const REGION_BOUNDS = {
-            north:    { minX: 0.14, maxX: 0.44, minY: 0.20, maxY: 0.56 },
-            mountain: { minX: 0.65, maxX: 0.88, minY: 0.18, maxY: 0.36 },
-            central:  { minX: 0.54, maxX: 0.78, minY: 0.48, maxY: 0.66 },
-            coast:    { minX: 0.28, maxX: 0.58, minY: 0.68, maxY: 0.82 },
-            island:   { minX: 0.12, maxX: 0.24, minY: 0.83, maxY: 0.90 },
-            south:    { minX: 0.70, maxX: 0.89, minY: 0.76, maxY: 0.90 }
+            north:    { minX: 0.14, maxX: 0.44, minY: 0.20, maxY: 0.54 },
+            mountain: { minX: 0.65, maxX: 0.88, minY: 0.18, maxY: 0.34 },
+            central:  { minX: 0.54, maxX: 0.78, minY: 0.48, maxY: 0.64 },
+            coast:    { minX: 0.28, maxX: 0.56, minY: 0.66, maxY: 0.78 },
+            island:   { minX: 0.12, maxX: 0.24, minY: 0.80, maxY: 0.86 },
+            south:    { minX: 0.70, maxX: 0.89, minY: 0.74, maxY: 0.86 }
         };
 
         function inferRegionFromText(name, address) {
             const text = `${name} ${address}`;
-            if (/鵝鑾鼻|墾丁|恆春|船帆石|貓鼻頭|後壁湖|滿州|車城|四重溪|牡丹|獅子|最南/.test(text)) return 'south';
+            if (/鵝鑾鼻|墾丁|恆春|阿嘉的家|船帆石|貓鼻頭|後壁湖|滿州|車城|四重溪|牡丹|獅子|最南/.test(text)) return 'south';
             if (/琉球|小琉球|花瓶岩/.test(text)) return 'island';
             if (/東港|林邊|佳冬|枋寮|枋山|新園|南州|大鵬灣/.test(text)) return 'coast';
             if (/三地門|霧台|霧臺|瑪家|高樹|泰武|山川琉璃吊橋/.test(text)) return 'mountain';
@@ -1366,7 +1568,7 @@
             for (let attempt = 0; attempt < 60; attempt++) {
                 const rx = bounds.minX + Math.random() * (bounds.maxX - bounds.minX);
                 const ry = bounds.minY + Math.random() * (bounds.maxY - bounds.minY);
-                const tooClose = existing.some(lm => Math.hypot(lm.rx - rx, lm.ry - ry) < 0.09);
+                const tooClose = existing.some(lm => Math.hypot(lm.rx - rx, lm.ry - ry) < 0.085);
                 if (!tooClose) return { rx, ry };
             }
             return {
@@ -1387,8 +1589,50 @@
 
             if (!name || !story) return;
 
+            if (story.replace(/\s+/g, '').length < 15) {
+                alert('故事或推薦理由再多寫一點點喔！請至少輸入 15 個字（例如描述這裡的特色、歷史或推薦體驗），讓其他玩家更認識這個地方～');
+                document.getElementById('cc-story').focus();
+                return;
+            }
+
             submitBtn.disabled = true;
             submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 正在加入雲端地圖...';
+
+            const catStyle = CATEGORY_STYLES[category] || CATEGORY_STYLES['歷史建築'];
+            const authorName = author || '屏東文化旅人';
+
+            // 若已有玩家推薦過同名景點，直接將新推薦理由接在原景點下方
+            const existingLm = cachedCustomLandmarks.find(lm => lm.name.trim() === name);
+
+            if (existingLm) {
+                if (!existingLm.stories) {
+                    existingLm.stories = [{ author: existingLm.author || '屏東文化旅人', text: existingLm.story }];
+                }
+                existingLm.stories.push({ author: authorName, text: story });
+                saveLocalCache();
+
+                await postToCloud({
+                    action: 'addLandmark',
+                    landmark: {
+                        ...existingLm,
+                        story: story,
+                        author: authorName
+                    }
+                });
+
+                sfx.playStampSuccess();
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fa-solid fa-circle-plus"></i> 加入屏東文化地圖';
+                document.getElementById('cocreate-form').reset();
+                document.getElementById('cc-story-counter').textContent = '目前 0 / 至少 15 字';
+                document.getElementById('cc-story-counter').className = 'text-[11px] font-bold text-[#8C735B]';
+                gameState.pendingCustomCoord = null;
+                document.getElementById('cc-coord-label').textContent = '或點此在地圖直接選點';
+                document.getElementById('cocreate-modal').classList.add('hidden');
+
+                movePlayerToLandmark(existingLm);
+                return;
+            }
 
             let coord;
             if (gameState.pendingCustomCoord) {
@@ -1399,8 +1643,6 @@
                     : regionChoice;
                 coord = getCoordForRegion(targetRegion);
             }
-
-            const catStyle = CATEGORY_STYLES[category] || CATEGORY_STYLES['歷史建築'];
 
             const newLandmark = {
                 id: 'custom_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
@@ -1414,8 +1656,9 @@
                 rx: Number(coord.rx.toFixed(3)),
                 ry: Number(coord.ry.toFixed(3)),
                 isCore: false,
-                author: author || '屏東文化旅人',
-                story: story
+                author: authorName,
+                story: story,
+                stories: [{ author: authorName, text: story }]
             };
 
             cachedCustomLandmarks.push(newLandmark);
@@ -1430,12 +1673,33 @@
             submitBtn.disabled = false;
             submitBtn.innerHTML = '<i class="fa-solid fa-circle-plus"></i> 加入屏東文化地圖';
             document.getElementById('cocreate-form').reset();
+            document.getElementById('cc-story-counter').textContent = '目前 0 / 至少 15 字';
+            document.getElementById('cc-story-counter').className = 'text-[11px] font-bold text-[#8C735B]';
             gameState.pendingCustomCoord = null;
             document.getElementById('cc-coord-label').textContent = '或點此在地圖直接選點';
             document.getElementById('cocreate-modal').classList.add('hidden');
             renderQuickNav();
 
             movePlayerToLandmark(newLandmark);
+        }
+
+        // 冷笑話彩蛋視窗邏輯
+        let currentJokeIdx = 0;
+        function openJokeModal() {
+            sfx.init();
+            sfx.playOpenModal();
+            currentJokeIdx = Math.floor(Math.random() * SILLY_JOKES.length);
+            renderJoke();
+            document.getElementById('joke-modal').classList.remove('hidden');
+        }
+
+        function renderJoke() {
+            const item = SILLY_JOKES[currentJokeIdx];
+            document.getElementById('joke-tag').textContent = item.tag;
+            document.getElementById('joke-question').textContent = item.q;
+            const ansEl = document.getElementById('joke-answer');
+            ansEl.textContent = item.a;
+            ansEl.classList.add('hidden');
         }
 
         function restartGame() {
@@ -1452,7 +1716,7 @@
 
         /**
          * ==========================================
-         * 9. 2D 插畫風地圖與地標建築繪製
+         * 10. 2D 插畫風地圖、地標、小吃攤與 NPC 繪製
          * ==========================================
          */
         function drawMap(width, height, time) {
@@ -1464,6 +1728,7 @@
             ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, width, height);
 
+            // 東北側北大武山脈剪影
             ctx.save();
             ctx.fillStyle = '#DFCFAF';
             ctx.beginPath();
@@ -1476,15 +1741,16 @@
 
             ctx.fillStyle = '#B59E7A';
             ctx.font = 'bold 11px "Zen Maru Gothic", sans-serif';
-            ctx.fillText('▲ 大武山脈（屏北山麓）', width * 0.62, height * 0.07);
+            ctx.fillText('▲ 北大武山脈（屏北山麓）', width * 0.62, height * 0.07);
             ctx.restore();
 
+            // 屏南西南側海洋
             ctx.save();
             ctx.fillStyle = '#B8E2DC';
             ctx.beginPath();
-            ctx.moveTo(0, height * 0.74);
-            ctx.quadraticCurveTo(width * 0.32, height * 0.81, width * 0.58, height * 0.88);
-            ctx.quadraticCurveTo(width * 0.64, height * 0.93, width * 0.66, height);
+            ctx.moveTo(0, height * 0.72);
+            ctx.quadraticCurveTo(width * 0.32, height * 0.79, width * 0.58, height * 0.86);
+            ctx.quadraticCurveTo(width * 0.64, height * 0.92, width * 0.66, height);
             ctx.lineTo(0, height);
             ctx.closePath();
             ctx.fill();
@@ -1494,15 +1760,16 @@
             ctx.setLineDash([12, 16]);
             ctx.lineDashOffset = -time * 16;
             ctx.beginPath();
-            ctx.moveTo(width * 0.05, height * 0.85);
-            ctx.quadraticCurveTo(width * 0.28, height * 0.90, width * 0.52, height * 0.95);
+            ctx.moveTo(width * 0.05, height * 0.83);
+            ctx.quadraticCurveTo(width * 0.28, height * 0.88, width * 0.52, height * 0.93);
             ctx.stroke();
 
             ctx.fillStyle = '#B59E7A';
             ctx.font = 'bold 11px "Zen Maru Gothic", sans-serif';
-            ctx.fillText('▼ 恆春半島（屏南）', width * 0.75, height * 0.94);
+            ctx.fillText('▼ 恆春半島（屏南）', width * 0.75, height * 0.89);
             ctx.restore();
 
+            // 鐵道意象
             ctx.save();
             ctx.strokeStyle = '#A8947C';
             ctx.lineWidth = 4;
@@ -1518,10 +1785,11 @@
             ctx.stroke();
             ctx.restore();
 
-            const routeIds = ['victory', 'station', 'academy', 'pt1936', 'liudui', 'sandimen', 'liudui', 'wangchuan'];
+            // 9大文化地標串聯步道
+            const routeIds = ['victory', 'station', 'academy', 'pt1936', 'nptu', 'sandimen', 'liudui', 'npust', 'liudui', 'wangchuan'];
             ctx.save();
             ctx.strokeStyle = '#D5BC94';
-            ctx.lineWidth = Math.max(10, width * 0.013);
+            ctx.lineWidth = Math.max(9, width * 0.011);
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
             ctx.beginPath();
@@ -1541,20 +1809,28 @@
             ctx.stroke();
             ctx.restore();
 
-            const trees = [
-                [0.12, 0.36], [0.11, 0.54], [0.36, 0.22], [0.40, 0.58],
-                [0.58, 0.30], [0.62, 0.65], [0.85, 0.42], [0.84, 0.66],
-                [0.72, 0.78], [0.34, 0.36]
-            ];
-            trees.forEach(([tx, ty], i) => {
-                drawCuteTree(tx * width, ty * height, i % 2 === 0 ? '#6BA353' : '#82B865');
+            // 繪製樹叢與花草彩蛋
+            NATURE_PROPS.forEach(p => {
+                drawNatureProp(p.rx * width, p.ry * height, p.type);
             });
 
+            // 繪製屏東日常小吃攤彩蛋
+            DECOR_SHOPS.forEach(shop => {
+                drawDecorShop(shop, width, height);
+            });
+
+            // 繪製所有文化地標
             const allLandmarks = getAllLandmarks();
             allLandmarks.forEach(lm => {
                 drawLandmarkBuilding(lm, width, height, time);
             });
 
+            // 繪製散步 NPC
+            NPCS.forEach(npc => {
+                drawNPC(npc, width, height);
+            });
+
+            // 目的地光圈
             if (gameState.player.targetRx !== null && gameState.player.targetRy !== null) {
                 const tx = gameState.player.targetRx * width;
                 const ty = gameState.player.targetRy * height;
@@ -1568,29 +1844,157 @@
                 ctx.restore();
             }
 
+            // 繪製玩家角色
             drawPlayerCharacter(gameState.player.rx * width, gameState.player.ry * height, time);
 
+            // 繪製漂浮對話氣泡
+            drawFloatingBubble(width, height);
+
+            // 雲朵
             gameState.clouds.forEach(c => {
                 drawCloud(c.rx * width, c.ry * height, c.scale);
             });
         }
 
-        function drawCuteTree(x, y, leafColor) {
+        function drawNatureProp(px, py, type) {
             ctx.save();
-            ctx.fillStyle = 'rgba(74, 59, 50, 0.1)';
-            ctx.beginPath();
-            ctx.ellipse(x, y + 10, 8, 3.5, 0, 0, Math.PI * 2);
+            if (type === 'tree') {
+                ctx.fillStyle = '#7C5836';
+                ctx.fillRect(px - 2.5, py, 5, 10);
+                ctx.fillStyle = '#6DA355';
+                ctx.beginPath();
+                ctx.arc(px, py - 4, 11, 0, Math.PI * 2);
+                ctx.arc(px - 7, py + 1, 8, 0, Math.PI * 2);
+                ctx.arc(px + 7, py + 1, 8, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (type === 'palm') {
+                ctx.strokeStyle = '#8A623C';
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.moveTo(px, py + 10);
+                ctx.quadraticCurveTo(px + 3, py - 2, px, py - 12);
+                ctx.stroke();
+                ctx.fillStyle = '#5A9646';
+                for (let a = 0; a < 5; a++) {
+                    const ang = (a * Math.PI * 2) / 5;
+                    ctx.beginPath();
+                    ctx.ellipse(px + Math.cos(ang) * 8, py - 12 + Math.sin(ang) * 4, 8, 3, ang, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (type === 'bush') {
+                ctx.fillStyle = '#7CB35B';
+                ctx.beginPath();
+                ctx.arc(px - 6, py, 7.5, 0, Math.PI * 2);
+                ctx.arc(px + 6, py, 7.5, 0, Math.PI * 2);
+                ctx.arc(px, py - 3, 8.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#E05A47';
+                ctx.beginPath();
+                ctx.arc(px - 3, py - 2, 1.8, 0, Math.PI * 2);
+                ctx.arc(px + 4, py + 1, 1.8, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                ctx.fillStyle = '#88BD66';
+                ctx.beginPath();
+                ctx.ellipse(px, py + 2, 9.5, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                const colors = ['#FF8FA3', '#FFD166', '#FFFFFF'];
+                colors.forEach((c, idx) => {
+                    ctx.fillStyle = c;
+                    ctx.beginPath();
+                    ctx.arc(px - 4 + idx * 4, py, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+            ctx.restore();
+        }
+
+        function drawDecorShop(shop, width, height) {
+            const sx = shop.rx * width;
+            const sy = shop.ry * height;
+            ctx.save();
+            ctx.fillStyle = '#FFF8EB';
+            ctx.strokeStyle = '#B58B57';
+            ctx.lineWidth = 1.5;
+            roundRect(ctx, sx - 14, sy - 9, 28, 19, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#D96B43';
+            roundRect(ctx, sx - 16, sy - 14, 32, 6, 3);
             ctx.fill();
 
-            ctx.fillStyle = '#8C6239';
-            ctx.fillRect(x - 2, y, 4, 9);
+            ctx.font = '13px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(shop.emoji, sx, sy + 5);
 
-            ctx.fillStyle = leafColor;
+            ctx.fillStyle = '#5C4934';
+            ctx.font = 'bold 9.5px "Zen Maru Gothic", sans-serif';
+            ctx.fillText(shop.name, sx, sy + 19);
+            ctx.restore();
+        }
+
+        function drawNPC(npc, width, height) {
+            const nx = npc.rx * width;
+            const ny = npc.ry * height;
+            ctx.save();
+            ctx.fillStyle = 'rgba(0,0,0,0.12)';
             ctx.beginPath();
-            ctx.arc(x, y - 4, 8, 0, Math.PI * 2);
-            ctx.arc(x - 5.5, y, 6, 0, Math.PI * 2);
-            ctx.arc(x + 5.5, y, 6, 0, Math.PI * 2);
+            ctx.ellipse(nx, ny + 8, 7, 3.5, 0, 0, Math.PI * 2);
             ctx.fill();
+
+            ctx.fillStyle = npc.color;
+            ctx.beginPath();
+            ctx.arc(nx, ny + 1, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#FFE5CC';
+            ctx.beginPath();
+            ctx.arc(nx, ny - 7, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#5E4E3E';
+            ctx.font = 'bold 9px "Zen Maru Gothic", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(npc.name, nx, ny + 17);
+            ctx.restore();
+        }
+
+        function drawFloatingBubble(width, height) {
+            const b = gameState.floatingBubble;
+            if (!b || b.timer <= 0) return;
+
+            const bx = Math.max(135, Math.min(width - 135, b.rx * width));
+            const by = Math.max(60, b.ry * height - 26);
+
+            ctx.save();
+            ctx.font = 'bold 11.5px "Zen Maru Gothic", "Noto Sans TC", sans-serif';
+            const maxW = Math.min(300, width - 32);
+            const lines = [];
+            let current = '';
+            for (const ch of b.text) {
+                if (ctx.measureText(current + ch).width > maxW - 22) {
+                    lines.push(current);
+                    current = ch;
+                } else {
+                    current += ch;
+                }
+            }
+            if (current) lines.push(current);
+
+            const boxH = lines.length * 16 + 14;
+            ctx.fillStyle = 'rgba(255, 253, 249, 0.96)';
+            ctx.strokeStyle = '#D65A24';
+            ctx.lineWidth = 1.8;
+            roundRect(ctx, bx - maxW / 2, by - boxH, maxW, boxH, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#3D2E25';
+            ctx.textAlign = 'left';
+            lines.forEach((line, i) => {
+                ctx.fillText(line, bx - maxW / 2 + 11, by - boxH + 18 + i * 16);
+            });
             ctx.restore();
         }
 
@@ -1616,7 +2020,7 @@
 
             ctx.save();
 
-            const ringRadius = isNearby ? 42 + Math.sin(time * 5) * 4 : 34;
+            const ringRadius = isNearby ? 40 + Math.sin(time * 5) * 4 : 32;
             ctx.beginPath();
             ctx.arc(x, y + 8, ringRadius, 0, Math.PI * 2);
             ctx.fillStyle = isNearby
@@ -1633,148 +2037,154 @@
 
             ctx.fillStyle = 'rgba(74, 59, 50, 0.16)';
             ctx.beginPath();
-            ctx.ellipse(x, y + 17, 26, 9, 0, 0, Math.PI * 2);
+            ctx.ellipse(x, y + 16, 24, 8.5, 0, 0, Math.PI * 2);
             ctx.fill();
 
             if (lm.id === 'station') {
                 ctx.fillStyle = '#F5EFE6';
-                ctx.fillRect(x - 24, y - 6, 48, 22);
+                ctx.fillRect(x - 22, y - 6, 44, 21);
                 ctx.fillStyle = '#5E3A24';
                 ctx.beginPath();
-                ctx.moveTo(x - 28, y - 6);
-                ctx.quadraticCurveTo(x, y - 18, x + 28, y - 6);
+                ctx.moveTo(x - 26, y - 6);
+                ctx.quadraticCurveTo(x, y - 17, x + 26, y - 6);
                 ctx.closePath();
                 ctx.fill();
                 ctx.fillStyle = '#FFFFFF';
                 ctx.beginPath();
-                ctx.arc(x, y - 7, 5, 0, Math.PI * 2);
+                ctx.arc(x, y - 7, 4.5, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.fillStyle = '#D65A24';
-                roundRect(ctx, x - 22, y - 34, 44, 15, 7);
+                roundRect(ctx, x - 21, y - 32, 42, 14, 7);
                 ctx.fill();
                 ctx.fillStyle = '#FFFFFF';
-                ctx.font = '900 9px sans-serif';
+                ctx.font = '900 8.5px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('START 起點', x, y - 24);
+                ctx.fillText('START 起點', x, y - 22.5);
             } else if (lm.id === 'victory') {
                 ctx.fillStyle = '#F5E6CC';
-                ctx.fillRect(x - 22, y - 6, 44, 21);
+                ctx.fillRect(x - 20, y - 6, 40, 20);
                 ctx.fillStyle = '#4A443F';
                 ctx.beginPath();
-                ctx.moveTo(x - 27, y - 5);
-                ctx.lineTo(x - 15, y - 18);
-                ctx.lineTo(x + 15, y - 18);
-                ctx.lineTo(x + 27, y - 5);
+                ctx.moveTo(x - 25, y - 5);
+                ctx.lineTo(x - 14, y - 17);
+                ctx.lineTo(x + 14, y - 17);
+                ctx.lineTo(x + 25, y - 5);
                 ctx.closePath();
                 ctx.fill();
                 ctx.fillStyle = '#B85D19';
-                ctx.fillRect(x - 6, y + 2, 12, 13);
+                ctx.fillRect(x - 5, y + 2, 10, 12);
             } else if (lm.id === 'academy') {
                 ctx.fillStyle = '#C84B31';
-                ctx.fillRect(x - 21, y - 5, 42, 20);
+                ctx.fillRect(x - 20, y - 5, 40, 19);
                 ctx.fillStyle = '#8C2D19';
                 ctx.beginPath();
-                ctx.moveTo(x - 29, y - 6);
-                ctx.quadraticCurveTo(x, y - 12, x - 13, y - 19);
-                ctx.lineTo(x + 13, y - 19);
-                ctx.quadraticCurveTo(x, y - 12, x + 29, y - 6);
+                ctx.moveTo(x - 27, y - 6);
+                ctx.quadraticCurveTo(x, y - 11, x - 12, y - 18);
+                ctx.lineTo(x + 12, y - 18);
+                ctx.quadraticCurveTo(x, y - 11, x + 27, y - 6);
                 ctx.closePath();
                 ctx.fill();
                 ctx.fillStyle = '#F2C94C';
-                ctx.fillRect(x - 6, y + 2, 12, 13);
+                ctx.fillRect(x - 5, y + 2, 10, 12);
             } else if (lm.id === 'pt1936') {
                 ctx.fillStyle = '#D97B54';
-                ctx.fillRect(x - 23, y - 7, 46, 22);
+                ctx.fillRect(x - 22, y - 6, 44, 20);
                 ctx.fillStyle = '#A64422';
                 for (let i = 0; i < 3; i++) {
-                    const sx = x - 23 + i * 15.3;
+                    const sx = x - 22 + i * 14.6;
                     ctx.beginPath();
-                    ctx.moveTo(sx, y - 7);
-                    ctx.lineTo(sx + 7.6, y - 17);
-                    ctx.lineTo(sx + 15.3, y - 7);
+                    ctx.moveTo(sx, y - 6);
+                    ctx.lineTo(sx + 7.3, y - 15);
+                    ctx.lineTo(sx + 14.6, y - 6);
                     ctx.closePath();
                     ctx.fill();
                 }
                 ctx.fillStyle = '#8C3B24';
-                ctx.fillRect(x + 14, y - 26, 6.5, 20);
-            } else if (lm.id === 'liudui') {
-                ctx.fillStyle = '#E8DFCA';
-                ctx.fillRect(x - 20, y - 3, 40, 18);
-                ctx.fillStyle = '#2E7D6B';
+                ctx.fillRect(x + 13, y - 24, 6, 18);
+            } else if (lm.id === 'nptu' || lm.id === 'npust') {
+                // 大學校園特色建築（鐘樓與綠樹屋頂）
+                ctx.fillStyle = '#F4EFE6';
+                ctx.fillRect(x - 21, y - 6, 42, 20);
+                ctx.fillStyle = lm.id === 'nptu' ? '#6D59A8' : '#3B7A57';
                 ctx.beginPath();
-                ctx.moveTo(x - 28, y - 4);
-                ctx.quadraticCurveTo(x, y - 22, x + 28, y - 4);
+                ctx.moveTo(x - 25, y - 6);
+                ctx.lineTo(x, y - 19);
+                ctx.lineTo(x + 25, y - 6);
                 ctx.closePath();
                 ctx.fill();
-                ctx.strokeStyle = '#F4D06F';
-                ctx.lineWidth = 2;
+                ctx.fillStyle = '#F4D06F';
+                ctx.beginPath();
+                ctx.arc(x, y - 9, 4, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (lm.id === 'liudui') {
+                ctx.fillStyle = '#E8DFCA';
+                ctx.fillRect(x - 19, y - 3, 38, 17);
+                ctx.fillStyle = '#2E7D6B';
                 ctx.beginPath();
                 ctx.moveTo(x - 26, y - 4);
-                ctx.lineTo(x + 26, y - 4);
-                ctx.stroke();
+                ctx.quadraticCurveTo(x, y - 20, x + 26, y - 4);
+                ctx.closePath();
+                ctx.fill();
             } else if (lm.id === 'sandimen') {
                 ctx.fillStyle = '#6E7478';
-                ctx.fillRect(x - 21, y - 5, 42, 20);
+                ctx.fillRect(x - 20, y - 5, 40, 19);
                 ctx.fillStyle = '#474C50';
                 ctx.beginPath();
-                ctx.moveTo(x - 26, y - 5);
-                ctx.lineTo(x, y - 20);
-                ctx.lineTo(x + 26, y - 5);
+                ctx.moveTo(x - 24, y - 5);
+                ctx.lineTo(x, y - 18);
+                ctx.lineTo(x + 24, y - 5);
                 ctx.closePath();
                 ctx.fill();
                 ctx.fillStyle = '#E87A3E';
                 ctx.beginPath();
-                ctx.arc(x, y + 4, 6, 0, Math.PI * 2);
+                ctx.arc(x, y + 4, 5.5, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.strokeStyle = '#F4D06F';
-                ctx.lineWidth = 1.5;
-                ctx.stroke();
             } else if (lm.id === 'wangchuan') {
                 ctx.fillStyle = '#2B6CB0';
                 ctx.beginPath();
-                ctx.moveTo(x - 25, y + 4);
-                ctx.quadraticCurveTo(x, y + 18, x + 25, y + 4);
-                ctx.lineTo(x + 19, y + 14);
-                ctx.lineTo(x - 19, y + 14);
+                ctx.moveTo(x - 23, y + 4);
+                ctx.quadraticCurveTo(x, y + 17, x + 23, y + 4);
+                ctx.lineTo(x + 17, y + 13);
+                ctx.lineTo(x - 17, y + 13);
                 ctx.closePath();
                 ctx.fill();
                 ctx.fillStyle = '#D65A24';
                 ctx.beginPath();
-                ctx.moveTo(x - 2, y - 20);
-                ctx.lineTo(x + 15, y - 3);
+                ctx.moveTo(x - 2, y - 18);
+                ctx.lineTo(x + 14, y - 3);
                 ctx.lineTo(x - 2, y + 2);
                 ctx.closePath();
                 ctx.fill();
                 ctx.fillStyle = '#F4D06F';
                 ctx.beginPath();
-                ctx.moveTo(x - 4, y - 16);
-                ctx.lineTo(x - 18, y - 2);
+                ctx.moveTo(x - 4, y - 14);
+                ctx.lineTo(x - 16, y - 2);
                 ctx.lineTo(x - 4, y + 2);
                 ctx.closePath();
                 ctx.fill();
             } else {
                 ctx.fillStyle = catStyle.dot;
                 ctx.beginPath();
-                ctx.arc(x, y - 4, 15, 0, Math.PI * 2);
+                ctx.arc(x, y - 4, 14, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.strokeStyle = '#FFFFFF';
                 ctx.lineWidth = 2.5;
                 ctx.stroke();
                 ctx.fillStyle = '#FFFFFF';
-                ctx.font = '900 13px sans-serif';
+                ctx.font = '900 12px sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText('★', x, y + 1);
             }
 
-            const labelY = y + 30;
-            ctx.font = 'bold 11.5px "Zen Maru Gothic", "Noto Sans TC", sans-serif';
+            const labelY = y + 28;
+            ctx.font = 'bold 11px "Zen Maru Gothic", "Noto Sans TC", sans-serif';
             const displayLabel = isCollected ? `✓ ${lm.shortName}` : lm.shortName;
             const textMetrics = ctx.measureText(displayLabel);
-            const boxW = textMetrics.width + 24;
-            const boxH = 21;
+            const boxW = textMetrics.width + 22;
+            const boxH = 20;
 
             ctx.fillStyle = isCollected ? '#2E7D32' : '#4A3B32';
-            roundRect(ctx, x - boxW / 2, labelY - boxH / 2, boxW, boxH, 10.5);
+            roundRect(ctx, x - boxW / 2, labelY - boxH / 2, boxW, boxH, 10);
             ctx.fill();
 
             ctx.strokeStyle = '#FFFDF9';
@@ -1792,17 +2202,17 @@
             ctx.fillText(displayLabel, x + 3, labelY + 0.5);
 
             if (lm.isCore && !isCollected && lm.id !== 'station') {
-                const bounceY = y - 30 + Math.sin(time * 4.5 + lm.rx * 10) * 3;
+                const bounceY = y - 28 + Math.sin(time * 4.5 + lm.rx * 10) * 3;
                 ctx.fillStyle = '#E87A3E';
                 ctx.beginPath();
-                ctx.arc(x, bounceY, 8.5, 0, Math.PI * 2);
+                ctx.arc(x, bounceY, 8, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.strokeStyle = '#FFFFFF';
                 ctx.lineWidth = 1.5;
                 ctx.stroke();
 
                 ctx.fillStyle = '#FFFFFF';
-                ctx.font = '900 10px sans-serif';
+                ctx.font = '900 9.5px sans-serif';
                 ctx.fillText('!', x, bounceY + 0.5);
             }
 
@@ -1891,7 +2301,7 @@
 
         /**
          * ==========================================
-         * 10. 遊戲主迴圈與物理移動
+         * 11. 遊戲主迴圈與物理移動
          * ==========================================
          */
         let lastTime = performance.now();
@@ -1912,10 +2322,23 @@
                 if (c.rx > 1.15) c.rx = -0.15;
             });
 
+            // 更新散步 NPC 位置
+            NPCS.forEach(npc => {
+                npc.rx += npc.vx * dt;
+                npc.ry += npc.vy * dt;
+                if (npc.rx < npc.minX || npc.rx > npc.maxX) npc.vx *= -1;
+                if (npc.ry < npc.minY || npc.ry > npc.maxY) npc.vy *= -1;
+            });
+
+            if (gameState.floatingBubble && gameState.floatingBubble.timer > 0) {
+                gameState.floatingBubble.timer -= dt;
+            }
+
             const isAnyModalOpen = !document.getElementById('story-modal').classList.contains('hidden') ||
                                    !document.getElementById('victory-modal').classList.contains('hidden') ||
                                    !document.getElementById('cocreate-modal').classList.contains('hidden') ||
                                    !document.getElementById('leaderboard-modal').classList.contains('hidden') ||
+                                   !document.getElementById('joke-modal').classList.contains('hidden') ||
                                    !document.getElementById('help-modal').classList.contains('hidden');
 
             if (isAnyModalOpen || gameState.isPickingMapCoord) {
@@ -1977,7 +2400,7 @@
             }
 
             p.rx = Math.max(0.06, Math.min(0.94, p.rx));
-            p.ry = Math.max(0.14, Math.min(0.92, p.ry));
+            p.ry = Math.max(0.14, Math.min(0.89, p.ry));
 
             if (p.isMoving) {
                 p.walkCycle += dt;
@@ -1995,7 +2418,7 @@
             const py = p.ry * rect.height;
 
             let closest = null;
-            let minDistance = 60;
+            let minDistance = 58;
             getAllLandmarks().forEach(lm => {
                 const lx = lm.rx * rect.width;
                 const ly = lm.ry * rect.height;
@@ -2025,7 +2448,7 @@
 
         /**
          * ==========================================
-         * 11. 事件監聽器設定
+         * 12. 事件監聽器設定
          * ==========================================
          */
         function bindEvents() {
@@ -2049,6 +2472,7 @@
                     document.getElementById('help-modal').classList.add('hidden');
                     document.getElementById('cocreate-modal').classList.add('hidden');
                     document.getElementById('leaderboard-modal').classList.add('hidden');
+                    document.getElementById('joke-modal').classList.add('hidden');
                 }
             });
 
@@ -2064,15 +2488,18 @@
                 gameState.keys = { up: false, down: false, left: false, right: false };
             });
 
+            // 畫布點擊偵測：地標 > 屏東小吃攤 > NPC > 樹叢花草（冷笑話） > 空地移動
             canvas.addEventListener('click', (e) => {
                 sfx.init();
                 const rect = canvas.getBoundingClientRect();
                 const clickX = e.clientX - rect.left;
                 const clickY = e.clientY - rect.top;
+                const nx = clickX / rect.width;
+                const ny = clickY / rect.height;
 
                 if (gameState.isPickingMapCoord) {
-                    const rx = Math.max(0.08, Math.min(0.92, clickX / rect.width));
-                    const ry = Math.max(0.16, Math.min(0.90, clickY / rect.height));
+                    const rx = Math.max(0.08, Math.min(0.92, nx));
+                    const ry = Math.max(0.16, Math.min(0.86, ny));
                     gameState.pendingCustomCoord = { rx, ry };
                     gameState.isPickingMapCoord = false;
                     document.getElementById('pin-select-banner').classList.add('hidden');
@@ -2081,51 +2508,65 @@
                     return;
                 }
 
+                // 1. 檢查文化地標
                 let clickedLandmark = null;
                 for (const lm of getAllLandmarks()) {
                     const lx = lm.rx * rect.width;
                     const ly = lm.ry * rect.height;
-                    if (Math.hypot(clickX - lx, clickY - ly) < 46) {
+                    if (Math.hypot(clickX - lx, clickY - ly) < 42) {
                         clickedLandmark = lm;
                         break;
                     }
                 }
-
                 if (clickedLandmark) {
                     if (gameState.nearbyLandmark && gameState.nearbyLandmark.id === clickedLandmark.id) {
                         openLandmarkModal(clickedLandmark);
                     } else {
                         movePlayerToLandmark(clickedLandmark);
                     }
-                } else {
-                    gameState.player.targetRx = clickX / rect.width;
-                    gameState.player.targetRy = clickY / rect.height;
-                    gameState.player.targetLandmarkId = null;
+                    return;
                 }
+
+                // 2. 檢查屏東日常小吃攤彩蛋
+                for (const shop of DECOR_SHOPS) {
+                    const sx = shop.rx * rect.width;
+                    const sy = shop.ry * rect.height;
+                    if (Math.hypot(clickX - sx, clickY - sy) < 32) {
+                        const line = shop.lines[Math.floor(Math.random() * shop.lines.length)];
+                        showFloatingBubble(`${shop.emoji} ${shop.name}：${line}`, shop.rx, shop.ry);
+                        return;
+                    }
+                }
+
+                // 3. 檢查散步 NPC 彩蛋
+                for (const npc of NPCS) {
+                    const px = npc.rx * rect.width;
+                    const py = npc.ry * rect.height;
+                    if (Math.hypot(clickX - px, clickY - py) < 28) {
+                        showFloatingBubble(`${npc.name}：${npc.dialog}`, npc.rx, npc.ry);
+                        return;
+                    }
+                }
+
+                // 4. 檢查樹叢花草（觸發冷笑話彩蛋）
+                for (const prop of NATURE_PROPS) {
+                    const tx = prop.rx * rect.width;
+                    const ty = prop.ry * rect.height;
+                    if (Math.hypot(clickX - tx, clickY - ty) < 26) {
+                        openJokeModal();
+                        return;
+                    }
+                }
+
+                // 5. 點空地讓小旅人走過去
+                gameState.player.targetRx = nx;
+                gameState.player.targetRy = ny;
+                gameState.player.targetLandmarkId = null;
             });
 
             document.getElementById('nearby-prompt').addEventListener('click', (e) => {
                 e.stopPropagation();
                 if (gameState.nearbyLandmark) openLandmarkModal(gameState.nearbyLandmark);
-            });
-
-            document.querySelectorAll('.dpad-btn').forEach(btn => {
-                const dir = btn.dataset.dir;
-                const startMove = (e) => {
-                    e.preventDefault();
-                    sfx.init();
-                    gameState.keys[dir] = true;
-                };
-                const endMove = (e) => {
-                    e.preventDefault();
-                    gameState.keys[dir] = false;
-                };
-                btn.addEventListener('mousedown', startMove);
-                btn.addEventListener('mouseup', endMove);
-                btn.addEventListener('mouseleave', endMove);
-                btn.addEventListener('touchstart', startMove, { passive: false });
-                btn.addEventListener('touchend', endMove, { passive: false });
-                btn.addEventListener('touchcancel', endMove, { passive: false });
             });
 
             document.getElementById('btn-close-modal').addEventListener('click', closeStoryModal);
@@ -2165,6 +2606,14 @@
                 document.getElementById('cocreate-modal').classList.remove('hidden');
             });
             document.getElementById('cocreate-form').addEventListener('submit', handleCoCreateSubmit);
+            document.getElementById('cc-story').addEventListener('input', (e) => {
+                const len = e.target.value.replace(/\s+/g, '').length;
+                const counterEl = document.getElementById('cc-story-counter');
+                if (counterEl) {
+                    counterEl.textContent = len >= 15 ? `已達標（${len} 字）✓` : `目前 ${len} / 至少 15 字`;
+                    counterEl.className = len >= 15 ? 'text-[11px] font-black text-[#2E7D6B]' : 'text-[11px] font-bold text-[#8C735B]';
+                }
+            });
 
             document.getElementById('btn-open-leaderboard').addEventListener('click', () => {
                 sfx.init();
@@ -2176,6 +2625,19 @@
             });
             document.getElementById('btn-close-leaderboard').addEventListener('click', () => {
                 document.getElementById('leaderboard-modal').classList.add('hidden');
+            });
+
+            // 冷笑話彩蛋事件
+            document.getElementById('btn-random-joke').addEventListener('click', openJokeModal);
+            document.getElementById('btn-close-joke').addEventListener('click', () => {
+                document.getElementById('joke-modal').classList.add('hidden');
+            });
+            document.getElementById('btn-reveal-joke').addEventListener('click', () => {
+                document.getElementById('joke-answer').classList.remove('hidden');
+            });
+            document.getElementById('btn-next-joke').addEventListener('click', () => {
+                currentJokeIdx = (currentJokeIdx + 1) % SILLY_JOKES.length;
+                renderJoke();
             });
 
             document.getElementById('btn-help').addEventListener('click', () => {
@@ -2200,7 +2662,7 @@
             resizeCanvas();
             updateHeaderUI();
             bindEvents();
-            syncFromCloud(true); // 網頁開啟時自動從 Google 試算表載入最新共創景點與排行榜
+            syncFromCloud(true);
             requestAnimationFrame(gameLoop);
         };
     </script>
