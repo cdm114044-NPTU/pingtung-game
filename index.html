@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>屏東文化探索地圖｜文化政策與地標巡禮</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC 與 圓體風格 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 FontAwesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- 引入 Tone.js 製作輕快音效 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        body {
+            font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+            background-color: #FDF8F0;
+            color: #4A3B32;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        #game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #F5EBD6 0%, #EFE1C6 100%);
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        @keyframes stampBounce {
+            0% { transform: scale(2.5) rotate(-25deg); opacity: 0; }
+            60% { transform: scale(0.9) rotate(-8deg); opacity: 1; }
+            80% { transform: scale(1.05) rotate(-12deg); }
+            100% { transform: scale(1) rotate(-10deg); opacity: 1; }
+        }
+        .stamp-animated {
+            animation: stampBounce 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes floatPulse {
+            0%, 100% { transform: translate(-50%, -100%) translateY(0px); }
+            50% { transform: translate(-50%, -100%) translateY(-6px); }
+        }
+        .floating-prompt {
+            animation: floatPulse 1.6s ease-in-out infinite;
+        }
+        .paper-card {
+            background-color: #FFFDF9;
+            background-image: radial-gradient(#E8DEC8 0.75px, transparent 0.75px);
+            background-size: 16px 16px;
+            box-shadow: 0 12px 32px rgba(74, 59, 50, 0.16), 0 2px 6px rgba(74, 59, 50, 0.08);
+            border: 2px solid #E6D5B8;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F5EBD6;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C8A97E;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col">
+    <!-- 頂部狀態列 -->
+    <header class="bg-[#FFF9EE] border-b-2 border-[#E6D5B8] px-3 py-2 sm:px-5 sm:py-2.5 flex flex-wrap items-center justify-between gap-2 z-20 shadow-sm shrink-0">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#E87A3E] to-[#D65A24] text-white flex items-center justify-center shadow-md">
+                <i class="fa-solid fa-sun text-lg sm:text-xl"></i>
+            </div>
+            <div>
+                <h1 class="text-base sm:text-lg font-black text-[#4A3B32] tracking-wide leading-tight">
+                    屏東文化探索地圖
+                </h1>
+                <p class="text-[11px] text-[#8C735B] font-medium">
+                    從屏東車站出發・走讀山海平原的文化故事
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+            <!-- 印章進度膠囊 -->
+            <div class="bg-[#F5EBD6] border border-[#DFC9A6] rounded-full px-2.5 py-1 sm:px-3.5 sm:py-1.5 flex items-center gap-1.5 shadow-inner">
+                <span class="text-xs font-bold text-[#6E5641]">
+                    <i class="fa-solid fa-stamp text-[#D65A24] mr-1"></i>文化印章
+                </span>
+                <div id="header-stamps" class="flex items-center gap-1"></div>
+                <span id="stamp-counter-text" class="text-xs sm:text-sm font-black text-[#D65A24] ml-0.5">0/7</span>
+            </div>
+
+            <!-- 共創文化地圖按鈕 -->
+            <button id="btn-open-cocreate" class="px-2.5 py-1.5 rounded-full bg-[#2E7D6B] hover:bg-[#246657] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95 cursor-pointer">
+                <i class="fa-solid fa-map-pin"></i>
+                <span>共創景點</span>
+            </button>
+
+            <!-- 玩家心願榜按鈕 -->
+            <button id="btn-open-leaderboard" class="px-2.5 py-1.5 rounded-full bg-[#D65A24] hover:bg-[#B84A14] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition active:scale-95 cursor-pointer">
+                <i class="fa-solid fa-ranking-star"></i>
+                <span>心願榜</span>
+            </button>
+
+            <!-- 說明按鈕 -->
+            <button id="btn-help" title="遊戲說明" class="w-8 h-8 rounded-full bg-[#EFE1C6] hover:bg-[#E4CFA8] text-[#5C4938] flex items-center justify-center transition active:scale-95 cursor-pointer">
+                <i class="fa-solid fa-question text-xs"></i>
+            </button>
+
+            <!-- 音效切換按鈕 -->
+            <button id="btn-sound" title="切換音效" class="w-8 h-8 rounded-full bg-[#EFE1C6] hover:bg-[#E4CFA8] text-[#5C4938] flex items-center justify-center transition active:scale-95 cursor-pointer">
+                <i id="sound-icon" class="fa-solid fa-volume-high text-xs"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主遊戲地圖視窗 -->
+    <main id="game-container" class="flex-1 relative">
+        <canvas id="mapCanvas"></canvas>
+
+        <!-- 地圖選點模式提示橫幅 -->
+        <div id="pin-select-banner" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-30 bg-[#2E7D6B] text-white px-4 py-2 rounded-full shadow-lg border-2 border-white flex items-center gap-3 text-xs sm:text-sm font-bold">
+            <span><i class="fa-solid fa-crosshairs mr-1.5 animate-pulse"></i>請直接點擊地圖上的位置來放置新景點！</span>
+            <button id="btn-cancel-pin-select" class="bg-white/20 hover:bg-white/30 px-2.5 py-0.5 rounded-full text-xs cursor-pointer">返回表單</button>
+        </div>
+
+        <!-- 角色頭頂動態互動提示浮標 -->
+        <button id="nearby-prompt" class="hidden floating-prompt absolute z-10 bg-gradient-to-r from-[#E87A3E] to-[#D65A24] text-white px-4 py-2 rounded-full shadow-lg border-2 border-white font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer hover:brightness-110 active:scale-95 transition">
+            <i class="fa-solid fa-book-open"></i>
+            <span id="nearby-prompt-text">探索地標故事</span>
+        </button>
+
+        <!-- 快捷地標導覽列 -->
+        <div class="absolute top-2.5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 overflow-x-auto max-w-[96vw] px-2 py-1">
+            <div id="quick-nav-list" class="flex items-center gap-1.5"></div>
+        </div>
+
+        <!-- 左下角：文化分類圖例 + 操作指南 -->
+        <div class="absolute bottom-3 left-3 sm:bottom-5 sm:left-5 z-10 pointer-events-none flex flex-col gap-2 max-w-[65vw] sm:max-w-xs">
+            <div class="bg-[#FFFDF9]/92 backdrop-blur-sm border border-[#E6D5B8] rounded-2xl px-3 py-2 shadow-md text-[11px] text-[#5C4938]">
+                <div class="font-black text-[#4A3B32] mb-1 flex items-center gap-1.5">
+                    <i class="fa-solid fa-tags text-[#D65A24]"></i> 文化地標分類
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FDECE8] text-[#B54434] font-bold">
+                        <span class="w-2 h-2 rounded-full bg-[#C85A32]"></span>歷史建築
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FEF3E2] text-[#B4691E] font-bold">
+                        <span class="w-2 h-2 rounded-full bg-[#D9822B]"></span>產業文化
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#E6F4F1] text-[#2E7D6B] font-bold">
+                        <span class="w-2 h-2 rounded-full bg-[#2E7D6B]"></span>族群文化
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#E8F1FA] text-[#2B6CB0] font-bold">
+                        <span class="w-2 h-2 rounded-full bg-[#2B6CB0]"></span>民俗信仰
+                    </span>
+                </div>
+            </div>
+
+            <div class="bg-[#FFFDF9]/90 backdrop-blur-sm border border-[#E6D5B8] rounded-2xl px-3 py-2 shadow-md text-[11px] text-[#6E5641] flex flex-col gap-0.5">
+                <div class="font-bold text-[#4A3B32] flex items-center gap-1.5">
+                    <i class="fa-solid fa-compass text-[#E87A3E]"></i> 探索指南（起點：屏東車站）
+                </div>
+                <p class="hidden sm:block">• 使用 <kbd class="px-1.5 py-0.5 bg-[#EFE1C6] rounded text-[#4A3B32] font-bold">WASD</kbd> 或 <kbd class="px-1.5 py-0.5 bg-[#EFE1C6] rounded text-[#4A3B32] font-bold">方向鍵</kbd> 移動小旅人</p>
+                <p>• 直接<strong>點擊地圖上的景點</strong>，小旅人就會自動走過去探索！</p>
+            </div>
+        </div>
+
+        <!-- 右下角虛擬方向鍵 -->
+        <div class="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 z-10 grid grid-cols-3 gap-1.5 w-28 h-28 sm:w-32 sm:h-32 opacity-90">
+            <div></div>
+            <button data-dir="up" class="dpad-btn bg-[#FFFDF9]/90 active:bg-[#E87A3E] active:text-white text-[#5C4938] border-2 border-[#DFC9A6] rounded-xl shadow-md flex items-center justify-center text-base sm:text-lg transition">
+                <i class="fa-solid fa-chevron-up"></i>
+            </button>
+            <div></div>
+            <button data-dir="left" class="dpad-btn bg-[#FFFDF9]/90 active:bg-[#E87A3E] active:text-white text-[#5C4938] border-2 border-[#DFC9A6] rounded-xl shadow-md flex items-center justify-center text-base sm:text-lg transition">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <div class="bg-[#EFE1C6]/70 rounded-xl flex items-center justify-center text-[#9E8468] text-xs">
+                <i class="fa-solid fa-shoe-prints"></i>
+            </div>
+            <button data-dir="right" class="dpad-btn bg-[#FFFDF9]/90 active:bg-[#E87A3E] active:text-white text-[#5C4938] border-2 border-[#DFC9A6] rounded-xl shadow-md flex items-center justify-center text-base sm:text-lg transition">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            <div></div>
+            <button data-dir="down" class="dpad-btn bg-[#FFFDF9]/90 active:bg-[#E87A3E] active:text-white text-[#5C4938] border-2 border-[#DFC9A6] rounded-xl shadow-md flex items-center justify-center text-base sm:text-lg transition">
+                <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div></div>
+        </div>
+    </main>
+
+    <!-- ==================== 1. 文化故事與問答互動彈窗 ==================== -->
+    <div id="story-modal" class="hidden fixed inset-0 z-40 bg-[#2C221B]/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="paper-card w-full max-w-xl max-h-[90vh] rounded-3xl overflow-hidden flex flex-col relative">
+            <div id="modal-banner" class="px-5 py-4 sm:px-7 sm:py-5 text-white relative flex items-center justify-between shrink-0" style="background-color: #D65A24;">
+                <div class="flex items-center gap-3">
+                    <div id="modal-icon-box" class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shadow-inner shrink-0">
+                        <i class="fa-solid fa-landmark"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                            <span id="modal-category-badge" class="inline-block text-[11px] font-black tracking-wider bg-white text-[#4A3B32] px-2.5 py-0.5 rounded-full shadow-xs">
+                                歷史建築
+                            </span>
+                            <span id="modal-tag" class="inline-block text-[11px] font-bold tracking-wider bg-black/20 px-2.5 py-0.5 rounded-full">
+                                交通門戶與城市記憶
+                            </span>
+                        </div>
+                        <h2 id="modal-title" class="text-lg sm:text-2xl font-black tracking-wide">
+                            屏東車站（文化探索起點）
+                        </h2>
+                    </div>
+                </div>
+                <button id="btn-close-modal" class="w-9 h-9 rounded-full bg-black/20 hover:bg-black/35 text-white flex items-center justify-center transition cursor-pointer shrink-0">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1">
+                <div id="modal-address-row" class="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#6E5641] bg-[#F5EBD6]/80 px-3.5 py-2 rounded-xl border border-[#E6D5B8]">
+                    <i class="fa-solid fa-location-dot text-[#D65A24]"></i>
+                    <span id="modal-address">屏東縣屏東市光復路43號</span>
+                </div>
+
+                <section>
+                    <h3 class="text-sm font-black text-[#8C735B] uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-feather-pointed text-[#D65A24]"></i> 地標故事與歷史記憶
+                    </h3>
+                    <p id="modal-story" class="text-sm sm:text-base text-[#4A3B32] leading-relaxed bg-white/85 p-3.5 rounded-2xl border border-[#EFE1C6]">
+                        故事內容載入中...
+                    </p>
+                </section>
+
+                <section id="modal-policy-section" class="bg-gradient-to-r from-[#FDF3E3] to-[#F9E8CE] border-l-4 border-[#E87A3E] p-3.5 sm:p-4 rounded-r-2xl">
+                    <h3 class="text-sm font-black text-[#B84A14] mb-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-lightbulb"></i> 屏東文化政策亮點
+                    </h3>
+                    <p id="modal-policy" class="text-xs sm:text-sm text-[#5C4938] leading-relaxed font-medium">
+                        政策亮點載入中...
+                    </p>
+                </section>
+
+                <section id="quiz-section" class="bg-white border-2 border-[#E6D5B8] rounded-2xl p-4 sm:p-5 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-black bg-[#E87A3E]/15 text-[#D65A24] px-2.5 py-1 rounded-full">
+                            <i class="fa-solid fa-circle-question mr-1"></i>文化隨堂考・答對集章
+                        </span>
+                        <span id="quiz-status-badge" class="text-xs font-bold text-[#8C735B]">尚未集章</span>
+                    </div>
+                    <p id="quiz-question" class="text-sm sm:text-base font-bold text-[#3D2E25] mb-3"></p>
+                    <div id="quiz-options" class="space-y-2"></div>
+                    <div id="quiz-feedback" class="hidden mt-3 p-3 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2"></div>
+                </section>
+
+                <div id="stamp-earned-box" class="hidden bg-[#FAF3E6] border-2 border-dashed border-[#D65A24] rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-[#8C735B]">恭喜完成此站探索！</p>
+                        <p id="stamp-earned-name" class="text-base font-black text-[#D65A24]">獲得文化紀念章</p>
+                    </div>
+                    <div class="w-14 h-14 rounded-full border-4 border-[#D65A24] text-[#D65A24] flex flex-col items-center justify-center stamp-animated bg-white shadow-sm shrink-0">
+                        <i class="fa-solid fa-certificate text-base"></i>
+                        <span class="text-[10px] font-black tracking-tighter">屏東認證</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-5 py-3.5 bg-[#F8EFE0] border-t border-[#E6D5B8] flex justify-end shrink-0">
+                <button id="btn-modal-continue" class="px-6 py-2.5 rounded-xl bg-[#4A3B32] hover:bg-[#362A23] text-white font-bold text-sm transition cursor-pointer shadow-sm">
+                    繼續探索地圖
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. 探索完7個景點後的通關證書 & 玩家回饋視窗 ==================== -->
+    <div id="victory-modal" class="hidden fixed inset-0 z-50 bg-[#2C221B]/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="paper-card w-full max-w-xl max-h-[92vh] rounded-3xl overflow-hidden flex flex-col border-4 border-[#E87A3E]">
+            <div class="bg-gradient-to-r from-[#E87A3E] to-[#D65A24] px-5 py-4 text-white text-center relative shrink-0">
+                <div class="w-14 h-14 mx-auto mb-1.5 rounded-full bg-white/20 text-white flex items-center justify-center text-2xl border-2 border-white shadow-md">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+                <span class="inline-block bg-black/20 text-white text-[11px] font-black px-3 py-0.5 rounded-full mb-1">
+                    全數 7 枚屏東文化印章收集完成！
+                </span>
+                <h2 class="text-xl sm:text-2xl font-black">
+                    屏東文化探索家證書＆玩家回饋
+                </h2>
+            </div>
+
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1">
+                <p class="text-xs sm:text-sm text-[#6E5641] leading-relaxed text-center">
+                    恭喜你走遍屏東車站、勝利星村、屏東書院、屏菸1936、六堆客家文化園區、三地門原住民文化館與王船文化館，完整體驗屏東多元的文化政策！
+                </p>
+
+                <div id="victory-stamps-grid" class="grid grid-cols-4 sm:grid-cols-7 gap-1.5 bg-[#F8EFE0] p-2.5 rounded-2xl border border-[#E6D5B8]"></div>
+
+                <!-- 玩家回饋區 -->
+                <div class="bg-white border-2 border-[#E6D5B8] rounded-2xl p-4 space-y-3.5 shadow-sm">
+                    <div class="flex items-center gap-2 border-b border-[#EFE1C6] pb-2">
+                        <span class="w-7 h-7 rounded-lg bg-[#E87A3E]/15 text-[#D65A24] flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-comment-dots"></i>
+                        </span>
+                        <div>
+                            <h3 class="text-sm sm:text-base font-black text-[#4A3B32]">玩家探索回饋單</h3>
+                            <p class="text-[11px] text-[#8C735B]">投下你最想去的景點，心得為自由選填！</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs sm:text-sm font-black text-[#4A3B32] mb-1.5">
+                            1. 探索完之後，你最想實際參訪哪個屏東景點？ <span class="text-[#D65A24]">*</span>
+                        </label>
+                        <div id="feedback-landmark-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+                    </div>
+
+                    <div>
+                        <label for="feedback-text" class="block text-xs sm:text-sm font-black text-[#4A3B32] mb-1.5">
+                            2. 玩完小遊戲的心得 OR 想體驗的活動 <span class="text-xs font-medium text-[#8C735B]">（選填，可直接送出投票）</span>
+                        </label>
+                        <textarea id="feedback-text" rows="3" placeholder="（選填）例如：透過地圖認識了好多屏東文化館舍！我最想實際體驗東港王船文化館的迎王導覽，或是去六堆體驗客家藍染DIY..." class="w-full rounded-xl border-2 border-[#E6D5B8] bg-[#FFFDF9] px-3 py-2 text-xs sm:text-sm text-[#4A3B32] focus:outline-none focus:border-[#E87A3E] resize-none"></textarea>
+                    </div>
+
+                    <div id="feedback-submit-msg" class="hidden p-2.5 rounded-xl bg-[#E8F5E9] text-[#1B5E20] text-xs font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>感謝你的回饋！已將你的投票計入雲端「最想實際參訪心願榜」。</span>
+                    </div>
+
+                    <button id="btn-submit-feedback" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#E87A3E] to-[#D65A24] hover:brightness-110 text-white font-black text-sm shadow-md transition cursor-pointer flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i> 送出投票並查看心願榜
+                    </button>
+                </div>
+            </div>
+
+            <div class="px-5 py-3 bg-[#F8EFE0] border-t border-[#E6D5B8] flex flex-wrap gap-2 justify-between items-center shrink-0">
+                <button id="btn-restart-game" class="px-4 py-2 rounded-xl bg-white border border-[#DFC9A6] hover:bg-[#EFE1C6] text-[#5C4938] font-bold text-xs sm:text-sm transition cursor-pointer flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate-right"></i> 重新開始探索
+                </button>
+                <button id="btn-close-victory" class="px-5 py-2 rounded-xl bg-[#4A3B32] hover:bg-[#362A23] text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+                    繼續在地圖散步
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 3. 共創屏東文化地圖彈窗 ==================== -->
+    <div id="cocreate-modal" class="hidden fixed inset-0 z-50 bg-[#2C221B]/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="paper-card w-full max-w-lg max-h-[92vh] rounded-3xl overflow-hidden flex flex-col">
+            <div class="bg-[#2E7D6B] px-5 py-4 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-map-pin"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-black">共創屏東文化地圖</h2>
+                        <p class="text-xs text-white/85">輸入你想推薦的屏東文化據點，同步分享給所有玩家！</p>
+                    </div>
+                </div>
+                <button id="btn-close-cocreate" class="w-8 h-8 rounded-full bg-black/20 hover:bg-black/30 text-white flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="cocreate-form" class="p-5 overflow-y-auto space-y-3.5 flex-1 text-xs sm:text-sm">
+                <div>
+                    <label class="block font-black text-[#4A3B32] mb-1">1. 文化景點名稱 <span class="text-[#D65A24]">*</span></label>
+                    <input type="text" id="cc-name" required placeholder="例如：鵝鑾鼻燈塔、恆春古城、萬金聖母聖殿、竹田驛園..." class="w-full rounded-xl border-2 border-[#E6D5B8] bg-white px-3.5 py-2 focus:outline-none focus:border-[#2E7D6B]">
+                </div>
+
+                <div>
+                    <label class="block font-black text-[#4A3B32] mb-1">2. 文化分類 <span class="text-[#D65A24]">*</span></label>
+                    <select id="cc-category" class="w-full rounded-xl border-2 border-[#E6D5B8] bg-white px-3 py-2 font-bold text-[#4A3B32] focus:outline-none focus:border-[#2E7D6B]">
+                        <option value="歷史建築">歷史建築</option>
+                        <option value="產業文化">產業文化</option>
+                        <option value="族群文化">族群文化</option>
+                        <option value="民俗信仰">民俗信仰</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-black text-[#4A3B32] mb-1">3. 地圖位置設定（依屏東實際南北方位配置）</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <select id="cc-region-select" class="w-full rounded-xl border-2 border-[#E6D5B8] bg-white px-3 py-2 font-bold text-[#4A3B32] focus:outline-none focus:border-[#2E7D6B]">
+                            <option value="auto">自動判斷（依名稱/地址辨識方位）</option>
+                            <option value="north">屏北平原（屏東市 / 里港 / 九如）</option>
+                            <option value="mountain">東北山麓（三地門 / 霧台 / 瑪家）</option>
+                            <option value="central">屏中客庄（內埔 / 萬巒 / 竹田 / 潮州）</option>
+                            <option value="coast">西南沿海（東港 / 林邊 / 枋寮 / 小琉球）</option>
+                            <option value="south">屏南恆春半島（恆春 / 車城 / 墾丁 / 鵝鑾鼻）</option>
+                        </select>
+                        <button type="button" id="btn-pick-map-coord" class="w-full rounded-xl border-2 border-dashed border-[#2E7D6B] bg-[#E6F4F1] hover:bg-[#D5ECE7] text-[#2E7D6B] font-bold px-3 py-2 flex items-center justify-center gap-1.5 transition cursor-pointer">
+                            <i class="fa-solid fa-crosshairs"></i>
+                            <span id="cc-coord-label">或點此在地圖直接選點</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-black text-[#4A3B32] mb-1">4. 景點地址（選填，填寫鄉鎮市有助於自動定位）</label>
+                    <input type="text" id="cc-address" placeholder="例如：屏東縣恆春鎮燈塔路90號、屏東縣萬巒鄉萬興路24號..." class="w-full rounded-xl border-2 border-[#E6D5B8] bg-white px-3.5 py-2 focus:outline-none focus:border-[#2E7D6B]">
+                </div>
+
+                <div>
+                    <label class="block font-black text-[#4A3B32] mb-1">5. 文化小故事或推薦理由 <span class="text-[#D65A24]">*</span></label>
+                    <textarea id="cc-story" required rows="3" placeholder="分享這座文化館舍或遺址背後的歷史故事、特色建築或在地體驗..." class="w-full rounded-xl border-2 border-[#E6D5B8] bg-white px-3.5 py-2 focus:outline-none focus:border-[#2E7D6B] resize-none"></textarea>
+                </div>
+
+                <div>
+                    <label class="block font-black text-[#4A3B32] mb-1">6. 推薦人暱稱（選填）</label>
+                    <input type="text" id="cc-author" placeholder="例如：屏東文化小尖兵" class="w-full rounded-xl border-2 border-[#E6D5B8] bg-white px-3.5 py-2 focus:outline-none focus:border-[#2E7D6B]">
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2.5 border-t border-[#EFE1C6]">
+                    <button type="button" id="btn-cancel-cocreate" class="px-4 py-2 rounded-xl bg-[#EFE1C6] hover:bg-[#E2CEAA] text-[#5C4938] font-bold cursor-pointer">
+                        取消
+                    </button>
+                    <button type="submit" id="btn-submit-cocreate" class="px-5 py-2 rounded-xl bg-[#2E7D6B] hover:bg-[#246657] text-white font-bold flex items-center gap-1.5 shadow-sm cursor-pointer">
+                        <i class="fa-solid fa-circle-plus"></i> 加入屏東文化地圖
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 4. 玩家回饋・最想實際參訪心願榜彈窗 ==================== -->
+    <div id="leaderboard-modal" class="hidden fixed inset-0 z-50 bg-[#2C221B]/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="paper-card w-full max-w-xl max-h-[90vh] rounded-3xl overflow-hidden flex flex-col">
+            <div class="bg-[#D96528] px-5 py-4 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-ranking-star"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-black">玩家回饋・最想實際參訪心願榜</h2>
+                        <p class="text-xs text-white/90">看看大家最想去哪裡體驗屏東文化，以及玩家共創的新景點！</p>
+                    </div>
+                </div>
+                <button id="btn-close-leaderboard" class="w-8 h-8 rounded-full bg-black/20 hover:bg-black/30 text-white flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-5 flex-1">
+                <!-- 雲端同步狀態與重新整理列 -->
+                <div class="flex items-center justify-between bg-[#F8EFE0] border border-[#E6D5B8] rounded-xl px-3 py-2 text-xs">
+                    <span id="cloud-sync-status" class="font-bold text-[#6E5641] flex items-center gap-1.5">
+                        <i class="fa-solid fa-cloud text-[#2E7D6B]"></i> 準備載入排行榜...
+                    </span>
+                    <button id="btn-refresh-cloud" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#EFE1C6] border border-[#DFC9A6] text-[#4A3B32] font-bold flex items-center gap-1 transition cursor-pointer">
+                        <i class="fa-solid fa-arrows-rotate"></i> 重新整理
+                    </button>
+                </div>
+
+                <div>
+                    <h3 class="text-sm font-black text-[#4A3B32] mb-2.5 flex items-center gap-1.5">
+                        <i class="fa-solid fa-fire text-[#D65A24]"></i> 熱門想訪文化景點排行
+                    </h3>
+                    <div id="leaderboard-list" class="space-y-2"></div>
+                </div>
+
+                <div>
+                    <h3 class="text-sm font-black text-[#4A3B32] mb-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-comments text-[#2E7D6B]"></i> 玩家心得與想體驗的活動
+                    </h3>
+                    <div id="feedback-wall-list" class="space-y-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 5. 遊戲玩法說明彈窗 ==================== -->
+    <div id="help-modal" class="hidden fixed inset-0 z-50 bg-[#2C221B]/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="paper-card w-full max-w-md rounded-3xl p-6 relative">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-black text-[#4A3B32] flex items-center gap-2">
+                    <i class="fa-solid fa-map-location-dot text-[#D65A24]"></i> 歡迎來到屏東文化地圖
+                </h3>
+                <button id="btn-close-help" class="w-8 h-8 rounded-full bg-[#EFE1C6] text-[#4A3B32] flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="space-y-3 text-sm text-[#5C4938] leading-relaxed">
+                <p>從<strong>屏東車站</strong>出發，展開一趟結合<strong>屏東文化資產</strong>與<strong>地方創生政策</strong>的散步小旅行：</p>
+                <ul class="space-y-2 bg-[#F8EFE0] p-3.5 rounded-2xl border border-[#E6D5B8]">
+                    <li class="flex items-start gap-2">
+                        <span class="font-black text-[#D65A24]">1.</span>
+                        <span><strong>自由移動：</strong>點擊地圖上的任何地標建築，或使用鍵盤方向鍵（WASD）、右下角虛擬方向鍵操控小旅人。</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="font-black text-[#D65A24]">2.</span>
+                        <span><strong>認識四大文化分類：</strong>走訪<strong>歷史建築、產業文化、族群文化、民俗信仰</strong> 7 大代表據點，查看地址、故事與文化政策。</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <span class="font-black text-[#D65A24]">3.</span>
+                        <span><strong>集章與玩家回饋：</strong>集滿 7 個紀念章即可領取探索家證書，並票選最想參訪景點、留下心得與想體驗的活動！</span>
+                    </li>
+                </ul>
+            </div>
+            <button id="btn-start-play" class="mt-5 w-full py-3 rounded-xl bg-gradient-to-r from-[#E87A3E] to-[#D65A24] text-white font-bold text-base shadow-md hover:brightness-110 transition cursor-pointer">
+                從屏東車站出發！
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ==========================================
+         * ★ 雲端 Google 試算表設定區 ★
+         * 請將 Google Apps Script 部署後的網頁應用程式網址貼在下方單引號內
+         * ==========================================
+         */
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyooTX_qt3UIRjspSSTDnil7EsxXj-UofQElcrsmfXNbM_cij7_JET7kddtHpSMLpJbMA/exec';
+
+        /**
+         * ==========================================
+         * 1. 四大文化分類樣式設定
+         * ==========================================
+         */
+        const CATEGORY_STYLES = {
+            '歷史建築': { bg: '#FDECE8', text: '#B54434', dot: '#C85A32' },
+            '產業文化': { bg: '#FEF3E2', text: '#B4691E', dot: '#D9822B' },
+            '族群文化': { bg: '#E6F4F1', text: '#2E7D6B', dot: '#2E7D6B' },
+            '民俗信仰': { bg: '#E8F1FA', text: '#2B6CB0', dot: '#2B6CB0' }
+        };
+
+        /**
+         * ==========================================
+         * 2. 屏東 7 大文化地標資料庫
+         * ==========================================
+         */
+        const CORE_LANDMARKS = [
+            {
+                id: 'station',
+                name: '屏東車站（文化探索起點）',
+                shortName: '屏東車站',
+                category: '歷史建築',
+                tag: '鐵道門戶與城市記憶',
+                address: '屏東縣屏東市光復路43號',
+                color: '#8C583A',
+                roofColor: '#5E3A24',
+                icon: 'fa-train',
+                rx: 0.28,
+                ry: 0.44,
+                isCore: true,
+                story: '屏東車站自日治時期「阿緱驛」設站以來，便是屏東平原對外聯繫的重要門戶。歷經木造站房、戰後水泥站體到今日高架化綠建築新站，見證了百年鐵道運輸與驛前商圈的繁華變遷，也是旅人走入屏東文化的第一站。',
+                policy: '【公共運輸與文化廊道串聯政策】屏東縣政府以車站為「大博物館」文化路徑起點，整合縣內公車與觀光接駁路線，讓旅客從抵達屏東的第一刻起，就能無縫串聯山海與平原的文化場館。',
+                quiz: {
+                    question: '屏東車站最早在日治時期設站時，曾被稱為什麼驛站？',
+                    options: [
+                        'A. 阿緱驛',
+                        'B. 恆春驛',
+                        'C. 東港驛'
+                    ],
+                    answerIndex: 0,
+                    explanation: '答對了！屏東古稱「阿緱」，日治時期設站時名為阿緱驛，是屏東現代化發展的起點！'
+                }
+            },
+            {
+                id: 'victory',
+                name: '勝利星村創意生活園區',
+                shortName: '勝利星村',
+                category: '歷史建築',
+                tag: '眷村保存與文創聚落',
+                address: '屏東縣屏東市青島街106號',
+                color: '#C85A32',
+                roofColor: '#9E4220',
+                icon: 'fa-house-chimney-window',
+                rx: 0.22,
+                ry: 0.24,
+                isCore: true,
+                story: '最初為日治時期屏東飛行場的軍官宿舍群，戰後成為國軍將領與眷屬居住的眷村。紅磚矮牆、黑瓦木造建築與巷弄間的老樹，交織出濃厚的人情味。如今聚集了獨立書店、特色餐飲、工藝選物與原民文創品牌，成為全台規模最大的日式歷史建築群生活園區。',
+                policy: '【文化資產修復與地方創生育成】採取「以修代租」與「文創品牌進駐輔導」政策，讓老屋不再只是靜態標本，而是讓青年創業者與在地品牌進駐，形成充滿活力的文創產業聚落。',
+                quiz: {
+                    question: '勝利星村的歷史建築群，最早是為了哪個單位的人員所興建的官舍？',
+                    options: [
+                        'A. 屏東糖廠製糖技師',
+                        'B. 日治時期屏東飛行場軍官',
+                        'C. 阿里山林業鐵路員工'
+                    ],
+                    answerIndex: 1,
+                    explanation: '完全正確！這裡最早是日治時期屏東飛行場的軍官宿舍群，戰後延續為眷村，見證了跨越時代的生活記憶。'
+                }
+            },
+            {
+                id: 'academy',
+                name: '屏東書院（孔廟）',
+                shortName: '屏東書院',
+                category: '歷史建築',
+                tag: '百年文教古蹟',
+                address: '屏東縣屏東市勝利路38號',
+                color: '#B54434',
+                roofColor: '#8C3124',
+                icon: 'fa-landmark',
+                rx: 0.16,
+                ry: 0.61,
+                isCore: true,
+                story: '創建於清嘉慶20年（1815年），是屏東平原最早的高等學府，培育了無數在地文人學子。日治時期曾改建為孔廟，紅牆綠瓦、燕尾脊與典雅的庭院格局，展現出傳統閩南書院建築的莊嚴與書香氣息，至今仍是每年舉辦祭孔大典與藝文雅集的重要場所。',
+                policy: '【有形與無形文化資產傳承】不僅用心維護縣定古蹟的傳統建築工藝，更結合傳統禮樂祭典與現代藝文展演，讓百年書院持續發揮教育與文化傳承的精神。',
+                quiz: {
+                    question: '創建於清嘉慶年間的「屏東書院」，後來在日治時期改建並兼作哪種祭祀與文教場所？',
+                    options: [
+                        'A. 孔廟',
+                        'B. 媽祖廟',
+                        'C. 城隍廟'
+                    ],
+                    answerIndex: 0,
+                    explanation: '答對了！屏東書院於日治時期改建為孔廟，至今每年教師節仍會在此舉行隆重的祭孔釋奠大典。'
+                }
+            },
+            {
+                id: 'pt1936',
+                name: '屏菸1936文化基地',
+                shortName: '屏菸1936',
+                category: '產業文化',
+                tag: '工業遺產活化',
+                address: '屏東縣屏東市菸廠路1號',
+                color: '#D9822B',
+                roofColor: '#A65D17',
+                icon: 'fa-industry',
+                rx: 0.46,
+                ry: 0.42,
+                isCore: true,
+                story: '建於1936年的「屏東菸葉廠」，曾是台灣最大的菸葉加工廠，見證了屏東菸業的黃金歲月。隨著菸業專賣制度結束而閒置多年後，透過精心修復與空間再造，保留了巨大的複薰加工機具與歷史建築紋理，華麗轉身為結合菸葉博物館、客家館、原民館與沉浸式光影展覽的文化基地。',
+                policy: '【工業遺產保存與博物館群政策】屏東縣政府以「修舊如舊、新舊共融」理念，將歷史工業廠房轉型為大型文化場域，串聯在地客家與原住民族文化記憶，打造南台灣最具代表性的沉浸式藝文新地標。',
+                quiz: {
+                    question: '屏菸1936文化基地的前身，在日治時期是哪一種產業的重要加工廠？',
+                    options: [
+                        'A. 屏東菸葉加工廠',
+                        'B. 屏東鳳梨罐頭廠',
+                        'C. 屏東遠洋造船廠'
+                    ],
+                    answerIndex: 0,
+                    explanation: '答對了！屏菸前身為建於1936年的屏東菸葉廠，內部至今仍完整保留壯觀的菸葉複薰機具！'
+                }
+            },
+            {
+                id: 'liudui',
+                name: '六堆客家文化園區',
+                shortName: '六堆客家文化園區',
+                category: '族群文化',
+                tag: '客庄生活與生態博物館',
+                address: '屏東縣內埔鄉信義路588號',
+                color: '#2E7D6B',
+                roofColor: '#1E594B',
+                icon: 'fa-umbrella-beach',
+                rx: 0.70,
+                ry: 0.50,
+                isCore: true,
+                story: '位於內埔鄉，為保存與展現高屏「六堆」客家人拓墾歷史與生活智慧的重要園區。建築以象徵客家斗笠與大武山意象的「傘架聚落」聞名，園區內完整重現傳統菸樓、礱間（碾米廠）、客家夥房與田園地景，讓民眾親身感受客庄敬字惜紙與勤儉耕讀的文化底蘊。',
+                policy: '【客家文化保存與客庄生活美學】透過生態博物館概念串聯屏東客庄聚落，推廣客家八音、藍染工藝、盤花體驗與客語沉浸教育，讓傳統客家智慧融入當代生活體驗。',
+                quiz: {
+                    question: '六堆客家文化園區最具代表性的地景建築，是以什麼造型為設計意象？',
+                    options: [
+                        'A. 傘架聚落（象徵斗笠與遮蔭）',
+                        'B. 玻璃金字塔',
+                        'C. 跨海大橋'
+                    ],
+                    answerIndex: 0,
+                    explanation: '答對了！六堆客家文化園區以「傘架聚落」為核心地標，象徵為大地與客庄文化撐起保護傘，同時具備節能遮蔭功能！'
+                }
+            },
+            {
+                id: 'sandimen',
+                name: '三地門鄉原住民文化館',
+                shortName: '三地門原住民文化館',
+                category: '族群文化',
+                tag: '排灣與魯凱工藝之鄉',
+                address: '屏東縣三地門鄉中正路二段110號',
+                color: '#3A8E7E',
+                roofColor: '#256156',
+                icon: 'fa-feather',
+                rx: 0.78,
+                ry: 0.23,
+                isCore: true,
+                story: '坐落於大武山麓的三地門鄉，是排灣族與魯凱族文化匯聚的「工藝之鄉」。館內典藏並展示原住民族傳統木雕、石板屋建築工藝、琉璃珠、青銅刀與華麗的傳統服飾，呈現原住民族與山林萬物共生的精神世界與工藝美學。',
+                policy: '【原住民族工藝傳承與部落文化永續】支持部落工藝師駐館創作與技藝傳習，串聯屏東原鄉地方文化館網絡，推動原住民傳統知識體系與當代文創設計的跨世代交流。',
+                quiz: {
+                    question: '素有「工藝之鄉」美譽的三地門鄉，主要以哪兩個原住民族群的傳統工藝聞名？',
+                    options: [
+                        'A. 排灣族與魯凱族',
+                        'B. 泰雅族與賽夏族',
+                        'C. 達悟族與噶瑪蘭族'
+                    ],
+                    answerIndex: 0,
+                    explanation: '太棒了！三地門鄉是排灣族與魯凱族的重要聚落，琉璃珠、木雕與石板工藝都極具代表性！'
+                }
+            },
+            {
+                id: 'wangchuan',
+                name: '屏東王船文化館',
+                shortName: '屏東王船文化館',
+                category: '民俗信仰',
+                tag: '迎王祭典與造船工藝',
+                address: '屏東縣東港鎮船頭路9號',
+                color: '#2B6CB0',
+                roofColor: '#1E4E8C',
+                icon: 'fa-ship',
+                rx: 0.42,
+                ry: 0.74,
+                isCore: true,
+                story: '位於東港鎮，以國家重要民俗「東港迎王平安祭典」為主題，是全台首座以王船信仰與造船工藝為核心的文化館。館內不僅典藏由東港造船匠師依古法打造的實體王船，更透過沉浸式劇場重現「代天巡狩、祈安逐疫」的海洋信仰與匠師精神。',
+                policy: '【無形文化資產保存與海洋文化推廣】將三年一科的迎王祭典轉化為常設性文化教育場域，保存傳統木造王船工藝與科儀紀錄，展現屏東深厚的海洋民俗信仰底蘊。',
+                quiz: {
+                    question: '屏東王船文化館坐落於哪個沿海鄉鎮，並以當地著名的「迎王平安祭典」為核心主題？',
+                    options: [
+                        'A. 東港鎮',
+                        'B. 里港鄉',
+                        'C. 高樹鄉'
+                    ],
+                    answerIndex: 0,
+                    explanation: '完全正確！屏東王船文化館位於東港鎮，完整保存並展現了東港迎王祭典與傳統造船匠師工藝！'
+                }
+            }
+        ];
+
+        /**
+         * ==========================================
+         * 3. 音效合成器 (Tone.js)
+         * ==========================================
+         */
+        class SoundEffects {
+            constructor() {
+                this.enabled = true;
+                this.synth = null;
+                this.initialized = false;
+            }
+            async init() {
+                if (this.initialized) return;
+                try {
+                    await Tone.start();
+                    this.synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.02, decay: 0.15, sustain: 0.1, release: 0.4 }
+                    }).toDestination();
+                    this.synth.volume.value = -10;
+                    this.initialized = true;
+                } catch (e) {}
+            }
+            playStep() {
+                if (!this.enabled || !this.initialized) return;
+                try {
+                    const notes = ['C5', 'D5', 'E5', 'G5'];
+                    const note = notes[Math.floor(Math.random() * notes.length)];
+                    this.synth.triggerAttackRelease(note, '32n');
+                } catch (e) {}
+            }
+            playOpenModal() {
+                if (!this.enabled || !this.initialized) return;
+                try {
+                    const now = Tone.now();
+                    this.synth.triggerAttackRelease('E5', '16n', now);
+                    this.synth.triggerAttackRelease('G5', '16n', now + 0.08);
+                } catch (e) {}
+            }
+            playStampSuccess() {
+                if (!this.enabled || !this.initialized) return;
+                try {
+                    const now = Tone.now();
+                    this.synth.triggerAttackRelease('C5', '16n', now);
+                    this.synth.triggerAttackRelease('E5', '16n', now + 0.09);
+                    this.synth.triggerAttackRelease('G5', '16n', now + 0.18);
+                    this.synth.triggerAttackRelease('C6', '8n', now + 0.27);
+                } catch (e) {}
+            }
+            playWrong() {
+                if (!this.enabled || !this.initialized) return;
+                try {
+                    const now = Tone.now();
+                    this.synth.triggerAttackRelease('Eb4', '16n', now);
+                    this.synth.triggerAttackRelease('D4', '8n', now + 0.1);
+                } catch (e) {}
+            }
+            playVictory() {
+                if (!this.enabled || !this.initialized) return;
+                try {
+                    const now = Tone.now();
+                    const melody = ['C5', 'E5', 'G5', 'C6', 'G5', 'C6'];
+                    const times = [0, 0.12, 0.24, 0.36, 0.52, 0.66];
+                    melody.forEach((n, idx) => {
+                        this.synth.triggerAttackRelease(n, '8n', now + times[idx]);
+                    });
+                } catch (e) {}
+            }
+        }
+        const sfx = new SoundEffects();
+
+        /**
+         * ==========================================
+         * 4. 雲端 Google 試算表與本機快取資料管理
+         * ==========================================
+         */
+        const STORAGE_KEYS = {
+            CUSTOM_LANDMARKS: 'pt_culture_custom_landmarks_cloud_v1',
+            VOTES: 'pt_culture_votes_cloud_v1',
+            FEEDBACKS: 'pt_culture_feedbacks_cloud_v1'
+        };
+
+        let cachedCustomLandmarks = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_LANDMARKS) || '[]');
+        let cachedVotes = JSON.parse(localStorage.getItem(STORAGE_KEYS.VOTES) || '{}');
+        let cachedFeedbacks = JSON.parse(localStorage.getItem(STORAGE_KEYS.FEEDBACKS) || '[]');
+        let cloudSyncState = GOOGLE_SCRIPT_URL.trim() ? 'syncing' : 'local';
+
+        function saveLocalCache() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.CUSTOM_LANDMARKS, JSON.stringify(cachedCustomLandmarks));
+                localStorage.setItem(STORAGE_KEYS.VOTES, JSON.stringify(cachedVotes));
+                localStorage.setItem(STORAGE_KEYS.FEEDBACKS, JSON.stringify(cachedFeedbacks));
+            } catch (e) {}
+        }
+
+        function getAllLandmarks() {
+            return [...CORE_LANDMARKS, ...cachedCustomLandmarks];
+        }
+
+        function updateSyncStatusBadge() {
+            const statusEl = document.getElementById('cloud-sync-status');
+            if (!statusEl) return;
+
+            if (!GOOGLE_SCRIPT_URL.trim()) {
+                statusEl.innerHTML = '<i class="fa-solid fa-hard-drive text-[#8C735B]"></i> 本機展示模式（尚未填入 Google 試算表網址）';
+            } else if (cloudSyncState === 'syncing') {
+                statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-[#E87A3E]"></i> 正在與 Google 試算表同步最新資料...';
+            } else if (cloudSyncState === 'connected') {
+                statusEl.innerHTML = '<i class="fa-solid fa-cloud-check text-[#2E7D6B]"></i> 已連線至 Google 試算表・多人即時同步中';
+            } else {
+                statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-[#D65A24]"></i> 暫時無法連線雲端，目前顯示快取資料';
+            }
+        }
+
+        // 從 Google 試算表拉取最新排行榜、留言與共創景點
+        async function syncFromCloud() {
+            const url = GOOGLE_SCRIPT_URL.trim();
+            if (!url) {
+                cloudSyncState = 'local';
+                updateSyncStatusBadge();
+                return;
+            }
+
+            cloudSyncState = 'syncing';
+            updateSyncStatusBadge();
+
+            try {
+                const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+                const data = await res.json();
+                if (data && data.status === 'ok') {
+                    cachedVotes = data.votes || {};
+                    cachedFeedbacks = data.feedbacks || [];
+                    if (Array.isArray(data.customLandmarks)) {
+                        cachedCustomLandmarks = data.customLandmarks.map(lm => {
+                            const catStyle = CATEGORY_STYLES[lm.category] || CATEGORY_STYLES['歷史建築'];
+                            return {
+                                ...lm,
+                                color: catStyle.dot,
+                                roofColor: catStyle.text,
+                                icon: 'fa-map-pin'
+                            };
+                        });
+                    }
+                    saveLocalCache();
+                    cloudSyncState = 'connected';
+                    renderQuickNav();
+                } else {
+                    cloudSyncState = 'error';
+                }
+            } catch (err) {
+                console.warn('雲端同步失敗:', err);
+                cloudSyncState = 'error';
+            }
+
+            updateSyncStatusBadge();
+            if (!document.getElementById('leaderboard-modal').classList.contains('hidden')) {
+                renderLeaderboardContent();
+            }
+        }
+
+        // 傳送資料至 Google 試算表 (使用 text/plain 避免 CORS 預檢錯誤)
+        async function postToCloud(payload) {
+            const url = GOOGLE_SCRIPT_URL.trim();
+            if (!url) return false;
+
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                return data && data.status === 'ok';
+            } catch (err) {
+                console.warn('雲端寫入失敗:', err);
+                return false;
+            }
+        }
+
+        /**
+         * ==========================================
+         * 5. 遊戲核心狀態與畫布初始化
+         * ==========================================
+         */
+        const canvas = document.getElementById('mapCanvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('game-container');
+
+        const START_POS = { rx: 0.28, ry: 0.51 };
+
+        const gameState = {
+            collectedStamps: new Set(),
+            activeModalLandmark: null,
+            hasShownVictory: false,
+            isPickingMapCoord: false,
+            pendingCustomCoord: null,
+            selectedVoteLandmarkId: 'station',
+            player: {
+                rx: START_POS.rx,
+                ry: START_POS.ry,
+                targetRx: null,
+                targetRy: null,
+                targetLandmarkId: null,
+                speed: 0.27,
+                facing: 'right',
+                walkCycle: 0,
+                isMoving: false
+            },
+            keys: { up: false, down: false, left: false, right: false },
+            nearbyLandmark: null,
+            clouds: [
+                { rx: 0.15, ry: 0.13, scale: 1.0, speed: 0.007 },
+                { rx: 0.58, ry: 0.11, scale: 0.85, speed: 0.005 },
+                { rx: 0.88, ry: 0.38, scale: 1.05, speed: 0.006 }
+            ],
+            stepSoundTimer: 0
+        };
+
+        function resizeCanvas() {
+            const rect = container.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        /**
+         * ==========================================
+         * 6. UI 介面渲染與更新邏輯
+         * ==========================================
+         */
+        function updateHeaderUI() {
+            const headerStamps = document.getElementById('header-stamps');
+            const counterText = document.getElementById('stamp-counter-text');
+            headerStamps.innerHTML = '';
+
+            CORE_LANDMARKS.forEach(lm => {
+                const isCollected = gameState.collectedStamps.has(lm.id);
+                const dot = document.createElement('div');
+                dot.title = `${lm.shortName}（${isCollected ? '已集章' : '未探索'}）`;
+                dot.className = isCollected
+                    ? 'w-5 h-5 rounded-full bg-[#D65A24] text-white flex items-center justify-center text-[10px] shadow-xs transition-transform scale-105'
+                    : 'w-5 h-5 rounded-full bg-[#E5D3B3] text-[#9E8468] flex items-center justify-center text-[10px]';
+                dot.innerHTML = isCollected ? '<i class="fa-solid fa-check"></i>' : '<i class="fa-solid fa-stamp opacity-50"></i>';
+                headerStamps.appendChild(dot);
+            });
+
+            counterText.textContent = `${gameState.collectedStamps.size}/${CORE_LANDMARKS.length}`;
+            renderQuickNav();
+        }
+
+        function renderQuickNav() {
+            const navContainer = document.getElementById('quick-nav-list');
+            navContainer.innerHTML = '';
+            const allLandmarks = getAllLandmarks();
+
+            allLandmarks.forEach(lm => {
+                const isCollected = gameState.collectedStamps.has(lm.id);
+                const catStyle = CATEGORY_STYLES[lm.category] || CATEGORY_STYLES['歷史建築'];
+                const btn = document.createElement('button');
+                btn.className = `px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 shadow-sm border transition cursor-pointer whitespace-nowrap ${
+                    isCollected
+                        ? 'bg-[#FFF9EE] border-[#D65A24] text-[#D65A24]'
+                        : 'bg-[#FFFDF9]/92 border-[#DFC9A6] text-[#5C4938] hover:bg-[#F5EBD6]'
+                }`;
+                btn.innerHTML = `
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${catStyle.dot};"></span>
+                    <span>${lm.shortName}</span>
+                    ${isCollected ? '<i class="fa-solid fa-circle-check text-[#D65A24] text-[10px]"></i>' : ''}
+                `;
+                btn.addEventListener('click', () => {
+                    sfx.init();
+                    movePlayerToLandmark(lm);
+                });
+                navContainer.appendChild(btn);
+            });
+        }
+
+        function movePlayerToLandmark(landmark) {
+            gameState.player.targetRx = landmark.rx;
+            gameState.player.targetRy = Math.min(0.90, landmark.ry + 0.06);
+            gameState.player.targetLandmarkId = landmark.id;
+        }
+
+        function openLandmarkModal(landmark) {
+            sfx.init();
+            sfx.playOpenModal();
+            gameState.activeModalLandmark = landmark;
+
+            const modal = document.getElementById('story-modal');
+            const banner = document.getElementById('modal-banner');
+            const iconBox = document.getElementById('modal-icon-box');
+            const catBadge = document.getElementById('modal-category-badge');
+            const tagEl = document.getElementById('modal-tag');
+            const titleEl = document.getElementById('modal-title');
+            const addressEl = document.getElementById('modal-address');
+            const storyEl = document.getElementById('modal-story');
+            const policySection = document.getElementById('modal-policy-section');
+            const policyEl = document.getElementById('modal-policy');
+
+            const catStyle = CATEGORY_STYLES[landmark.category] || CATEGORY_STYLES['歷史建築'];
+            banner.style.backgroundColor = landmark.color || catStyle.dot;
+            iconBox.innerHTML = `<i class="fa-solid ${landmark.icon || 'fa-map-pin'}"></i>`;
+            catBadge.textContent = landmark.category;
+            catBadge.style.color = catStyle.text;
+            catBadge.style.backgroundColor = '#FFFFFF';
+            tagEl.textContent = landmark.tag || (landmark.author ? `共創推薦人：${landmark.author}` : '玩家共創文化據點');
+            titleEl.textContent = landmark.name;
+            addressEl.textContent = landmark.address || '屏東縣（玩家共創推薦地點）';
+            storyEl.textContent = landmark.story;
+
+            if (landmark.policy) {
+                policySection.classList.remove('hidden');
+                policyEl.textContent = landmark.policy;
+            } else {
+                policySection.classList.add('hidden');
+            }
+
+            const quizSection = document.getElementById('quiz-section');
+            const isCollected = gameState.collectedStamps.has(landmark.id);
+            const statusBadge = document.getElementById('quiz-status-badge');
+            const questionEl = document.getElementById('quiz-question');
+            const optionsEl = document.getElementById('quiz-options');
+            const feedbackEl = document.getElementById('quiz-feedback');
+            const stampBox = document.getElementById('stamp-earned-box');
+            const stampName = document.getElementById('stamp-earned-name');
+
+            optionsEl.innerHTML = '';
+            feedbackEl.classList.add('hidden');
+
+            if (landmark.quiz) {
+                quizSection.classList.remove('hidden');
+                questionEl.textContent = landmark.quiz.question;
+
+                if (isCollected) {
+                    statusBadge.textContent = '已完成集章 ✓';
+                    statusBadge.className = 'text-xs font-black text-[#2E7D32] bg-[#E8F5E9] px-2.5 py-0.5 rounded-full';
+                    stampBox.classList.remove('hidden');
+                    stampName.textContent = `已獲得「${landmark.shortName}」文化紀念章`;
+                } else {
+                    statusBadge.textContent = '答對即可集章';
+                    statusBadge.className = 'text-xs font-bold text-[#8C735B]';
+                    stampBox.classList.add('hidden');
+                }
+
+                landmark.quiz.options.forEach((optText, idx) => {
+                    const optBtn = document.createElement('button');
+                    const isCorrectOpt = idx === landmark.quiz.answerIndex;
+                    optBtn.className = `w-full text-left px-4 py-2.5 rounded-xl border-2 text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-between ${
+                        isCollected && isCorrectOpt
+                            ? 'bg-[#E8F5E9] border-[#4CAF50] text-[#1B5E20]'
+                            : 'bg-[#FAF6EE] hover:bg-[#F2E7D3] border-[#E6D5B8] text-[#4A3B32]'
+                    }`;
+                    optBtn.innerHTML = `
+                        <span>${optText}</span>
+                        ${isCollected && isCorrectOpt ? '<i class="fa-solid fa-circle-check text-[#2E7D32]"></i>' : ''}
+                    `;
+                    optBtn.addEventListener('click', () => handleQuizAnswer(landmark, idx, optBtn));
+                    optionsEl.appendChild(optBtn);
+                });
+            } else {
+                quizSection.classList.add('hidden');
+                stampBox.classList.remove('hidden');
+                stampName.textContent = `玩家共創景點・${landmark.category}`;
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function handleQuizAnswer(landmark, selectedIndex, clickedBtn) {
+            const feedbackEl = document.getElementById('quiz-feedback');
+            const isCorrect = selectedIndex === landmark.quiz.answerIndex;
+            feedbackEl.classList.remove('hidden', 'bg-[#E8F5E9]', 'text-[#1B5E20]', 'bg-[#FFEBEE]', 'text-[#B71C1C]');
+
+            if (isCorrect) {
+                sfx.playStampSuccess();
+                feedbackEl.classList.add('bg-[#E8F5E9]', 'text-[#1B5E20]');
+                feedbackEl.innerHTML = `<i class="fa-solid fa-circle-check text-base shrink-0"></i><span>${landmark.quiz.explanation}</span>`;
+
+                const allBtns = document.getElementById('quiz-options').querySelectorAll('button');
+                allBtns.forEach((b, i) => {
+                    b.disabled = true;
+                    if (i === landmark.quiz.answerIndex) {
+                        b.className = 'w-full text-left px-4 py-2.5 rounded-xl border-2 text-xs sm:text-sm font-bold bg-[#E8F5E9] border-[#4CAF50] text-[#1B5E20] flex items-center justify-between';
+                        b.innerHTML = `<span>${landmark.quiz.options[i]}</span><i class="fa-solid fa-circle-check text-[#2E7D32]"></i>`;
+                    } else {
+                        b.classList.add('opacity-50');
+                    }
+                });
+
+                const wasNew = !gameState.collectedStamps.has(landmark.id);
+                gameState.collectedStamps.add(landmark.id);
+                updateHeaderUI();
+
+                const statusBadge = document.getElementById('quiz-status-badge');
+                statusBadge.textContent = '已完成集章 ✓';
+                statusBadge.className = 'text-xs font-black text-[#2E7D32] bg-[#E8F5E9] px-2.5 py-0.5 rounded-full';
+
+                const stampBox = document.getElementById('stamp-earned-box');
+                const stampName = document.getElementById('stamp-earned-name');
+                stampName.textContent = `獲得「${landmark.shortName}」文化紀念章`;
+                stampBox.classList.remove('hidden');
+
+                const stampIcon = stampBox.querySelector('.stamp-animated');
+                if (stampIcon && wasNew) {
+                    stampIcon.style.animation = 'none';
+                    stampIcon.offsetHeight;
+                    stampIcon.style.animation = null;
+                }
+            } else {
+                sfx.playWrong();
+                feedbackEl.classList.add('bg-[#FFEBEE]', 'text-[#B71C1C]');
+                feedbackEl.innerHTML = `<i class="fa-solid fa-circle-exclamation text-base shrink-0"></i><span>再想想看喔！提示就在上方的「地標故事」裡面～</span>`;
+                clickedBtn.classList.add('border-[#E53935]', 'bg-[#FFEBEE]');
+            }
+        }
+
+        function closeStoryModal() {
+            document.getElementById('story-modal').classList.add('hidden');
+            gameState.activeModalLandmark = null;
+
+            if (gameState.collectedStamps.size === CORE_LANDMARKS.length && !gameState.hasShownVictory) {
+                gameState.hasShownVictory = true;
+                setTimeout(showVictoryModal, 320);
+            }
+        }
+
+        /**
+         * ==========================================
+         * 7. 通關證書與玩家回饋視窗（雲端同步送出）
+         * ==========================================
+         */
+        function showVictoryModal() {
+            sfx.playVictory();
+            const grid = document.getElementById('victory-stamps-grid');
+            grid.innerHTML = '';
+
+            CORE_LANDMARKS.forEach(lm => {
+                const item = document.createElement('div');
+                item.className = 'flex flex-col items-center gap-1 p-1.5 rounded-xl bg-white border border-[#E6D5B8] text-center';
+                item.innerHTML = `
+                    <div class="w-8 h-8 rounded-full text-white flex items-center justify-center text-xs shadow-xs" style="background-color: ${lm.color};">
+                        <i class="fa-solid ${lm.icon}"></i>
+                    </div>
+                    <span class="text-[10px] font-black text-[#4A3B32] leading-tight line-clamp-1">${lm.shortName}</span>
+                `;
+                grid.appendChild(item);
+            });
+
+            renderFeedbackLandmarkChoices();
+            document.getElementById('feedback-submit-msg').classList.add('hidden');
+            document.getElementById('victory-modal').classList.remove('hidden');
+        }
+
+        function renderFeedbackLandmarkChoices() {
+            const containerEl = document.getElementById('feedback-landmark-choices');
+            containerEl.innerHTML = '';
+            const allLandmarks = getAllLandmarks();
+
+            if (!allLandmarks.some(l => l.id === gameState.selectedVoteLandmarkId)) {
+                gameState.selectedVoteLandmarkId = allLandmarks[0].id;
+            }
+
+            allLandmarks.forEach(lm => {
+                const isSelected = lm.id === gameState.selectedVoteLandmarkId;
+                const catStyle = CATEGORY_STYLES[lm.category] || CATEGORY_STYLES['歷史建築'];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `px-3 py-2 rounded-xl border-2 text-left text-xs font-bold flex items-center justify-between gap-2 transition cursor-pointer ${
+                    isSelected
+                        ? 'bg-[#FDF3E3] border-[#D65A24] text-[#4A3B32] shadow-xs'
+                        : 'bg-[#FAF6EE] border-[#E6D5B8] text-[#6E5641] hover:bg-[#F2E7D3]'
+                }`;
+                btn.innerHTML = `
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <i class="fa-solid ${isSelected ? 'fa-circle-check text-[#D65A24]' : 'fa-regular fa-circle text-[#B59E7A]'} shrink-0"></i>
+                        <span class="truncate">${escapeHTML(lm.name)}</span>
+                    </div>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full shrink-0 font-black" style="background-color: ${catStyle.bg}; color: ${catStyle.text};">
+                        ${escapeHTML(lm.category)}
+                    </span>
+                `;
+                btn.addEventListener('click', () => {
+                    gameState.selectedVoteLandmarkId = lm.id;
+                    renderFeedbackLandmarkChoices();
+                });
+                containerEl.appendChild(btn);
+            });
+        }
+
+        async function handleFeedbackSubmit() {
+            const submitBtn = document.getElementById('btn-submit-feedback');
+            const textEl = document.getElementById('feedback-text');
+            const content = textEl.value.trim();
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 正在同步至雲端心願榜...';
+
+            const targetId = gameState.selectedVoteLandmarkId;
+            const allLandmarks = getAllLandmarks();
+            const chosenLm = allLandmarks.find(l => l.id === targetId);
+            const landmarkName = chosenLm ? chosenLm.name : '屏東文化景點';
+            const category = chosenLm ? chosenLm.category : '歷史建築';
+
+            // 1. 立即更新本地畫面快取
+            cachedVotes[targetId] = (cachedVotes[targetId] || 0) + 1;
+            if (content) {
+                cachedFeedbacks.unshift({
+                    landmarkName: landmarkName,
+                    category: category,
+                    text: content,
+                    createdAt: '剛剛'
+                });
+            }
+            saveLocalCache();
+
+            // 2. 傳送至 Google 試算表
+            await postToCloud({
+                action: 'submitFeedback',
+                landmarkId: targetId,
+                landmarkName: landmarkName,
+                category: category,
+                text: content
+            });
+
+            sfx.playStampSuccess();
+            textEl.value = '';
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> 送出投票並查看心願榜';
+            document.getElementById('feedback-submit-msg').classList.remove('hidden');
+
+            setTimeout(() => {
+                document.getElementById('victory-modal').classList.add('hidden');
+                openLeaderboardModal();
+            }, 450);
+        }
+
+        /**
+         * ==========================================
+         * 8. 心願榜與共創地圖（智慧方位配置 + 雲端同步）
+         * ==========================================
+         */
+        function openLeaderboardModal() {
+            document.getElementById('leaderboard-modal').classList.remove('hidden');
+            renderLeaderboardContent();
+            syncFromCloud(); // 開啟時向 Google 試算表拉取所有玩家最新票數
+        }
+
+        function renderLeaderboardContent() {
+            const listEl = document.getElementById('leaderboard-list');
+            const wallEl = document.getElementById('feedback-wall-list');
+            const allLandmarks = getAllLandmarks();
+
+            const ranked = allLandmarks.map((lm, idx) => ({
+                ...lm,
+                votes: cachedVotes[lm.id] || 0,
+                defaultOrder: idx
+            })).sort((a, b) => (b.votes - a.votes) || (a.defaultOrder - b.defaultOrder));
+
+            const maxVotes = Math.max(1, ...ranked.map(r => r.votes));
+            listEl.innerHTML = '';
+
+            ranked.forEach((item, index) => {
+                const catStyle = CATEGORY_STYLES[item.category] || CATEGORY_STYLES['歷史建築'];
+                const pct = item.votes > 0 ? Math.round((item.votes / maxVotes) * 100) : 0;
+                const row = document.createElement('div');
+                row.className = 'bg-white border border-[#E6D5B8] rounded-2xl p-3 flex items-center justify-between gap-3 shadow-2xs';
+                row.innerHTML = `
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        <div class="w-7 h-7 rounded-full ${index < 3 && item.votes > 0 ? 'bg-[#E87A3E] text-white' : 'bg-[#EFE1C6] text-[#6E5641]'} font-black text-xs flex items-center justify-center shrink-0">
+                            ${index + 1}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap mb-1.5">
+                                <span class="text-xs sm:text-sm font-black text-[#4A3B32] truncate">${escapeHTML(item.name)}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background-color: ${catStyle.bg}; color: ${catStyle.text};">
+                                    ${escapeHTML(item.category)}
+                                </span>
+                            </div>
+                            <div class="w-full h-1.5 bg-[#F2E7D3] rounded-full overflow-hidden">
+                                <div class="h-full bg-[#E87A3E] rounded-full transition-all duration-500" style="width: ${pct}%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="text-sm sm:text-base font-black text-[#D65A24] leading-none">${item.votes}</div>
+                        <div class="text-[10px] font-bold text-[#8C735B] mt-0.5">票想去</div>
+                    </div>
+                `;
+                listEl.appendChild(row);
+            });
+
+            wallEl.innerHTML = '';
+            if (cachedFeedbacks.length === 0) {
+                wallEl.innerHTML = `
+                    <div class="text-center py-4 px-3 rounded-2xl bg-[#F8EFE0] border border-dashed border-[#DFC9A6] text-xs text-[#8C735B]">
+                        尚未有玩家文字留言，集滿 7 個文化印章後即可在通關視窗自由留下心得與想體驗的活動！
+                    </div>
+                `;
+            } else {
+                cachedFeedbacks.forEach(fb => {
+                    const catStyle = CATEGORY_STYLES[fb.category] || CATEGORY_STYLES['歷史建築'];
+                    const card = document.createElement('div');
+                    card.className = 'bg-white border border-[#E6D5B8] rounded-2xl p-3 text-xs space-y-1';
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-black text-[#4A3B32] flex items-center gap-1.5">
+                                <i class="fa-solid fa-heart text-[#E87A3E]"></i> 最想參訪：${escapeHTML(fb.landmarkName)}
+                            </span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold" style="background-color: ${catStyle.bg}; color: ${catStyle.text};">
+                                ${escapeHTML(fb.category)}
+                            </span>
+                        </div>
+                        <p class="text-[#5C4938] leading-relaxed">${escapeHTML(fb.text)}</p>
+                    `;
+                    wallEl.appendChild(card);
+                });
+            }
+        }
+
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        const REGION_BOUNDS = {
+            north:    { minX: 0.14, maxX: 0.44, minY: 0.20, maxY: 0.56 },
+            mountain: { minX: 0.65, maxX: 0.88, minY: 0.18, maxY: 0.36 },
+            central:  { minX: 0.54, maxX: 0.78, minY: 0.48, maxY: 0.66 },
+            coast:    { minX: 0.28, maxX: 0.58, minY: 0.68, maxY: 0.82 },
+            island:   { minX: 0.12, maxX: 0.24, minY: 0.83, maxY: 0.90 },
+            south:    { minX: 0.70, maxX: 0.89, minY: 0.76, maxY: 0.90 }
+        };
+
+        function inferRegionFromText(name, address) {
+            const text = `${name} ${address}`;
+            if (/鵝鑾鼻|墾丁|恆春|船帆石|貓鼻頭|後壁湖|滿州|車城|四重溪|牡丹|獅子|最南/.test(text)) return 'south';
+            if (/琉球|小琉球|花瓶岩/.test(text)) return 'island';
+            if (/東港|林邊|佳冬|枋寮|枋山|新園|南州|大鵬灣/.test(text)) return 'coast';
+            if (/三地門|霧台|霧臺|瑪家|高樹|泰武|山川琉璃吊橋/.test(text)) return 'mountain';
+            if (/萬巒|萬金|竹田|潮州|內埔|來義|新埤|六堆/.test(text)) return 'central';
+            return 'north';
+        }
+
+        function getCoordForRegion(regionKey) {
+            const bounds = REGION_BOUNDS[regionKey] || REGION_BOUNDS.central;
+            const existing = getAllLandmarks();
+
+            for (let attempt = 0; attempt < 60; attempt++) {
+                const rx = bounds.minX + Math.random() * (bounds.maxX - bounds.minX);
+                const ry = bounds.minY + Math.random() * (bounds.maxY - bounds.minY);
+                const tooClose = existing.some(lm => Math.hypot(lm.rx - rx, lm.ry - ry) < 0.09);
+                if (!tooClose) return { rx, ry };
+            }
+            return {
+                rx: (bounds.minX + bounds.maxX) / 2,
+                ry: (bounds.minY + bounds.maxY) / 2
+            };
+        }
+
+        async function handleCoCreateSubmit(e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('btn-submit-cocreate');
+            const name = document.getElementById('cc-name').value.trim();
+            const category = document.getElementById('cc-category').value;
+            const regionChoice = document.getElementById('cc-region-select').value;
+            const address = document.getElementById('cc-address').value.trim();
+            const story = document.getElementById('cc-story').value.trim();
+            const author = document.getElementById('cc-author').value.trim();
+
+            if (!name || !story) return;
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 正在加入雲端地圖...';
+
+            let coord;
+            if (gameState.pendingCustomCoord) {
+                coord = gameState.pendingCustomCoord;
+            } else {
+                const targetRegion = regionChoice === 'auto'
+                    ? inferRegionFromText(name, address)
+                    : regionChoice;
+                coord = getCoordForRegion(targetRegion);
+            }
+
+            const catStyle = CATEGORY_STYLES[category] || CATEGORY_STYLES['歷史建築'];
+
+            const newLandmark = {
+                id: 'custom_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                name: name,
+                shortName: name.length > 7 ? name.slice(0, 7) + '…' : name,
+                category: category,
+                address: address || '屏東縣（玩家共創文化據點）',
+                color: catStyle.dot,
+                roofColor: catStyle.text,
+                icon: 'fa-map-pin',
+                rx: Number(coord.rx.toFixed(3)),
+                ry: Number(coord.ry.toFixed(3)),
+                isCore: false,
+                author: author || '屏東文化旅人',
+                story: story
+            };
+
+            cachedCustomLandmarks.push(newLandmark);
+            saveLocalCache();
+
+            await postToCloud({
+                action: 'addLandmark',
+                landmark: newLandmark
+            });
+
+            sfx.playStampSuccess();
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fa-solid fa-circle-plus"></i> 加入屏東文化地圖';
+            document.getElementById('cocreate-form').reset();
+            gameState.pendingCustomCoord = null;
+            document.getElementById('cc-coord-label').textContent = '或點此在地圖直接選點';
+            document.getElementById('cocreate-modal').classList.add('hidden');
+            renderQuickNav();
+
+            movePlayerToLandmark(newLandmark);
+        }
+
+        function restartGame() {
+            gameState.collectedStamps.clear();
+            gameState.hasShownVictory = false;
+            gameState.player.rx = START_POS.rx;
+            gameState.player.ry = START_POS.ry;
+            gameState.player.targetRx = null;
+            gameState.player.targetRy = null;
+            gameState.player.targetLandmarkId = null;
+            updateHeaderUI();
+            document.getElementById('victory-modal').classList.add('hidden');
+        }
+
+        /**
+         * ==========================================
+         * 9. 2D 插畫風地圖與地標建築繪製
+         * ==========================================
+         */
+        function drawMap(width, height, time) {
+            ctx.clearRect(0, 0, width, height);
+
+            const bgGrad = ctx.createRadialGradient(width * 0.45, height * 0.45, 30, width * 0.5, height * 0.5, Math.max(width, height) * 0.85);
+            bgGrad.addColorStop(0, '#FBF3E4');
+            bgGrad.addColorStop(1, '#EEDEC0');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.save();
+            ctx.fillStyle = '#DFCFAF';
+            ctx.beginPath();
+            ctx.moveTo(width * 0.35, 0);
+            ctx.quadraticCurveTo(width * 0.55, height * 0.14, width * 0.72, height * 0.12);
+            ctx.quadraticCurveTo(width * 0.88, height * 0.08, width, height * 0.22);
+            ctx.lineTo(width, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#B59E7A';
+            ctx.font = 'bold 11px "Zen Maru Gothic", sans-serif';
+            ctx.fillText('▲ 大武山脈（屏北山麓）', width * 0.62, height * 0.07);
+            ctx.restore();
+
+            ctx.save();
+            ctx.fillStyle = '#B8E2DC';
+            ctx.beginPath();
+            ctx.moveTo(0, height * 0.74);
+            ctx.quadraticCurveTo(width * 0.32, height * 0.81, width * 0.58, height * 0.88);
+            ctx.quadraticCurveTo(width * 0.64, height * 0.93, width * 0.66, height);
+            ctx.lineTo(0, height);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = '#E6F7F4';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([12, 16]);
+            ctx.lineDashOffset = -time * 16;
+            ctx.beginPath();
+            ctx.moveTo(width * 0.05, height * 0.85);
+            ctx.quadraticCurveTo(width * 0.28, height * 0.90, width * 0.52, height * 0.95);
+            ctx.stroke();
+
+            ctx.fillStyle = '#B59E7A';
+            ctx.font = 'bold 11px "Zen Maru Gothic", sans-serif';
+            ctx.fillText('▼ 恆春半島（屏南）', width * 0.75, height * 0.94);
+            ctx.restore();
+
+            ctx.save();
+            ctx.strokeStyle = '#A8947C';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(width * 0.10, height * 0.12);
+            ctx.quadraticCurveTo(width * 0.26, height * 0.32, width * 0.28, height * 0.46);
+            ctx.quadraticCurveTo(width * 0.34, height * 0.60, width * 0.56, height * 0.66);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#FFFDF9';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 6]);
+            ctx.stroke();
+            ctx.restore();
+
+            const routeIds = ['victory', 'station', 'academy', 'pt1936', 'liudui', 'sandimen', 'liudui', 'wangchuan'];
+            ctx.save();
+            ctx.strokeStyle = '#D5BC94';
+            ctx.lineWidth = Math.max(10, width * 0.013);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            routeIds.forEach((id, idx) => {
+                const lm = CORE_LANDMARKS.find(item => item.id === id);
+                if (!lm) return;
+                const x = lm.rx * width;
+                const y = lm.ry * height + 14;
+                if (idx === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            ctx.strokeStyle = '#FFF9EE';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([8, 8]);
+            ctx.stroke();
+            ctx.restore();
+
+            const trees = [
+                [0.12, 0.36], [0.11, 0.54], [0.36, 0.22], [0.40, 0.58],
+                [0.58, 0.30], [0.62, 0.65], [0.85, 0.42], [0.84, 0.66],
+                [0.72, 0.78], [0.34, 0.36]
+            ];
+            trees.forEach(([tx, ty], i) => {
+                drawCuteTree(tx * width, ty * height, i % 2 === 0 ? '#6BA353' : '#82B865');
+            });
+
+            const allLandmarks = getAllLandmarks();
+            allLandmarks.forEach(lm => {
+                drawLandmarkBuilding(lm, width, height, time);
+            });
+
+            if (gameState.player.targetRx !== null && gameState.player.targetRy !== null) {
+                const tx = gameState.player.targetRx * width;
+                const ty = gameState.player.targetRy * height;
+                ctx.save();
+                ctx.strokeStyle = '#E87A3E';
+                ctx.lineWidth = 2.5;
+                const pulse = 8 + Math.sin(time * 6) * 3;
+                ctx.beginPath();
+                ctx.arc(tx, ty, pulse, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            drawPlayerCharacter(gameState.player.rx * width, gameState.player.ry * height, time);
+
+            gameState.clouds.forEach(c => {
+                drawCloud(c.rx * width, c.ry * height, c.scale);
+            });
+        }
+
+        function drawCuteTree(x, y, leafColor) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(74, 59, 50, 0.1)';
+            ctx.beginPath();
+            ctx.ellipse(x, y + 10, 8, 3.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#8C6239';
+            ctx.fillRect(x - 2, y, 4, 9);
+
+            ctx.fillStyle = leafColor;
+            ctx.beginPath();
+            ctx.arc(x, y - 4, 8, 0, Math.PI * 2);
+            ctx.arc(x - 5.5, y, 6, 0, Math.PI * 2);
+            ctx.arc(x + 5.5, y, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawCloud(x, y, scale) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+            ctx.beginPath();
+            ctx.arc(0, 0, 16, 0, Math.PI * 2);
+            ctx.arc(15, -4, 20, 0, Math.PI * 2);
+            ctx.arc(32, 2, 15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawLandmarkBuilding(lm, width, height, time) {
+            const x = lm.rx * width;
+            const y = lm.ry * height;
+            const isCollected = gameState.collectedStamps.has(lm.id);
+            const isNearby = gameState.nearbyLandmark && gameState.nearbyLandmark.id === lm.id;
+            const catStyle = CATEGORY_STYLES[lm.category] || CATEGORY_STYLES['歷史建築'];
+
+            ctx.save();
+
+            const ringRadius = isNearby ? 42 + Math.sin(time * 5) * 4 : 34;
+            ctx.beginPath();
+            ctx.arc(x, y + 8, ringRadius, 0, Math.PI * 2);
+            ctx.fillStyle = isNearby
+                ? 'rgba(232, 122, 62, 0.24)'
+                : isCollected
+                    ? 'rgba(76, 175, 80, 0.14)'
+                    : 'rgba(255, 255, 255, 0.42)';
+            ctx.fill();
+            ctx.lineWidth = isNearby ? 2.5 : 1.5;
+            ctx.strokeStyle = isNearby ? '#E87A3E' : isCollected ? '#4CAF50' : catStyle.dot;
+            ctx.setLineDash(isNearby ? [] : [5, 5]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = 'rgba(74, 59, 50, 0.16)';
+            ctx.beginPath();
+            ctx.ellipse(x, y + 17, 26, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (lm.id === 'station') {
+                ctx.fillStyle = '#F5EFE6';
+                ctx.fillRect(x - 24, y - 6, 48, 22);
+                ctx.fillStyle = '#5E3A24';
+                ctx.beginPath();
+                ctx.moveTo(x - 28, y - 6);
+                ctx.quadraticCurveTo(x, y - 18, x + 28, y - 6);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.beginPath();
+                ctx.arc(x, y - 7, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#D65A24';
+                roundRect(ctx, x - 22, y - 34, 44, 15, 7);
+                ctx.fill();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '900 9px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('START 起點', x, y - 24);
+            } else if (lm.id === 'victory') {
+                ctx.fillStyle = '#F5E6CC';
+                ctx.fillRect(x - 22, y - 6, 44, 21);
+                ctx.fillStyle = '#4A443F';
+                ctx.beginPath();
+                ctx.moveTo(x - 27, y - 5);
+                ctx.lineTo(x - 15, y - 18);
+                ctx.lineTo(x + 15, y - 18);
+                ctx.lineTo(x + 27, y - 5);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#B85D19';
+                ctx.fillRect(x - 6, y + 2, 12, 13);
+            } else if (lm.id === 'academy') {
+                ctx.fillStyle = '#C84B31';
+                ctx.fillRect(x - 21, y - 5, 42, 20);
+                ctx.fillStyle = '#8C2D19';
+                ctx.beginPath();
+                ctx.moveTo(x - 29, y - 6);
+                ctx.quadraticCurveTo(x, y - 12, x - 13, y - 19);
+                ctx.lineTo(x + 13, y - 19);
+                ctx.quadraticCurveTo(x, y - 12, x + 29, y - 6);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#F2C94C';
+                ctx.fillRect(x - 6, y + 2, 12, 13);
+            } else if (lm.id === 'pt1936') {
+                ctx.fillStyle = '#D97B54';
+                ctx.fillRect(x - 23, y - 7, 46, 22);
+                ctx.fillStyle = '#A64422';
+                for (let i = 0; i < 3; i++) {
+                    const sx = x - 23 + i * 15.3;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, y - 7);
+                    ctx.lineTo(sx + 7.6, y - 17);
+                    ctx.lineTo(sx + 15.3, y - 7);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                ctx.fillStyle = '#8C3B24';
+                ctx.fillRect(x + 14, y - 26, 6.5, 20);
+            } else if (lm.id === 'liudui') {
+                ctx.fillStyle = '#E8DFCA';
+                ctx.fillRect(x - 20, y - 3, 40, 18);
+                ctx.fillStyle = '#2E7D6B';
+                ctx.beginPath();
+                ctx.moveTo(x - 28, y - 4);
+                ctx.quadraticCurveTo(x, y - 22, x + 28, y - 4);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#F4D06F';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(x - 26, y - 4);
+                ctx.lineTo(x + 26, y - 4);
+                ctx.stroke();
+            } else if (lm.id === 'sandimen') {
+                ctx.fillStyle = '#6E7478';
+                ctx.fillRect(x - 21, y - 5, 42, 20);
+                ctx.fillStyle = '#474C50';
+                ctx.beginPath();
+                ctx.moveTo(x - 26, y - 5);
+                ctx.lineTo(x, y - 20);
+                ctx.lineTo(x + 26, y - 5);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#E87A3E';
+                ctx.beginPath();
+                ctx.arc(x, y + 4, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#F4D06F';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            } else if (lm.id === 'wangchuan') {
+                ctx.fillStyle = '#2B6CB0';
+                ctx.beginPath();
+                ctx.moveTo(x - 25, y + 4);
+                ctx.quadraticCurveTo(x, y + 18, x + 25, y + 4);
+                ctx.lineTo(x + 19, y + 14);
+                ctx.lineTo(x - 19, y + 14);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#D65A24';
+                ctx.beginPath();
+                ctx.moveTo(x - 2, y - 20);
+                ctx.lineTo(x + 15, y - 3);
+                ctx.lineTo(x - 2, y + 2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = '#F4D06F';
+                ctx.beginPath();
+                ctx.moveTo(x - 4, y - 16);
+                ctx.lineTo(x - 18, y - 2);
+                ctx.lineTo(x - 4, y + 2);
+                ctx.closePath();
+                ctx.fill();
+            } else {
+                ctx.fillStyle = catStyle.dot;
+                ctx.beginPath();
+                ctx.arc(x, y - 4, 15, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '900 13px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('★', x, y + 1);
+            }
+
+            const labelY = y + 30;
+            ctx.font = 'bold 11.5px "Zen Maru Gothic", "Noto Sans TC", sans-serif';
+            const displayLabel = isCollected ? `✓ ${lm.shortName}` : lm.shortName;
+            const textMetrics = ctx.measureText(displayLabel);
+            const boxW = textMetrics.width + 24;
+            const boxH = 21;
+
+            ctx.fillStyle = isCollected ? '#2E7D32' : '#4A3B32';
+            roundRect(ctx, x - boxW / 2, labelY - boxH / 2, boxW, boxH, 10.5);
+            ctx.fill();
+
+            ctx.strokeStyle = '#FFFDF9';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = catStyle.dot;
+            ctx.beginPath();
+            ctx.arc(x - boxW / 2 + 8, labelY, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(displayLabel, x + 3, labelY + 0.5);
+
+            if (lm.isCore && !isCollected && lm.id !== 'station') {
+                const bounceY = y - 30 + Math.sin(time * 4.5 + lm.rx * 10) * 3;
+                ctx.fillStyle = '#E87A3E';
+                ctx.beginPath();
+                ctx.arc(x, bounceY, 8.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '900 10px sans-serif';
+                ctx.fillText('!', x, bounceY + 0.5);
+            }
+
+            ctx.restore();
+        }
+
+        function drawPlayerCharacter(x, y, time) {
+            const p = gameState.player;
+            const bounce = p.isMoving ? Math.abs(Math.sin(p.walkCycle * 12)) * 4 : Math.sin(time * 3) * 1.5;
+
+            ctx.save();
+            ctx.translate(x, y);
+
+            ctx.fillStyle = 'rgba(74, 59, 50, 0.25)';
+            ctx.beginPath();
+            ctx.ellipse(0, 14, 12, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.translate(0, -bounce);
+
+            const legSwing = p.isMoving ? Math.sin(p.walkCycle * 12) * 4 : 0;
+            ctx.fillStyle = '#4A3B32';
+            ctx.beginPath();
+            ctx.arc(-4.5, 11 + legSwing * 0.4, 3.5, 0, Math.PI * 2);
+            ctx.arc(4.5, 11 - legSwing * 0.4, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            const bagOffsetX = p.facing === 'right' ? -8 : 8;
+            ctx.fillStyle = '#D9822B';
+            roundRect(ctx, bagOffsetX - 5, -3, 10, 12, 4);
+            ctx.fill();
+
+            ctx.fillStyle = '#E87A3E';
+            roundRect(ctx, -9, -4, 18, 14, 7);
+            ctx.fill();
+
+            ctx.fillStyle = '#FFE0BD';
+            ctx.beginPath();
+            ctx.arc(0, -12, 10.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#F4D06F';
+            ctx.beginPath();
+            ctx.ellipse(0, -17, 15, 4.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(0, -18, 9.5, Math.PI, 0);
+            ctx.fill();
+
+            ctx.strokeStyle = '#D65A24';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-9, -17);
+            ctx.lineTo(9, -17);
+            ctx.stroke();
+
+            const lookX = p.facing === 'right' ? 2.5 : -2.5;
+            ctx.fillStyle = '#3D2E25';
+            ctx.beginPath();
+            ctx.arc(-3 + lookX, -11, 1.6, 0, Math.PI * 2);
+            ctx.arc(3.5 + lookX, -11, 1.6, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(232, 100, 90, 0.45)';
+            ctx.beginPath();
+            ctx.arc(-5.5 + lookX, -8.5, 2.2, 0, Math.PI * 2);
+            ctx.arc(6 + lookX, -8.5, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function roundRect(ctx, x, y, width, height, radius) {
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.lineTo(x + width - radius, y);
+            ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+            ctx.lineTo(x + width, y + height - radius);
+            ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            ctx.lineTo(x + radius, y + height);
+            ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+            ctx.lineTo(x, y + radius);
+            ctx.quadraticCurveTo(x, y, x + radius, y);
+            ctx.closePath();
+        }
+
+        /**
+         * ==========================================
+         * 10. 遊戲主迴圈與物理移動
+         * ==========================================
+         */
+        let lastTime = performance.now();
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+            const timeSec = now / 1000;
+
+            updateGame(dt);
+            const rect = container.getBoundingClientRect();
+            drawMap(rect.width, rect.height, timeSec);
+            requestAnimationFrame(gameLoop);
+        }
+
+        function updateGame(dt) {
+            gameState.clouds.forEach(c => {
+                c.rx += c.speed * dt;
+                if (c.rx > 1.15) c.rx = -0.15;
+            });
+
+            const isAnyModalOpen = !document.getElementById('story-modal').classList.contains('hidden') ||
+                                   !document.getElementById('victory-modal').classList.contains('hidden') ||
+                                   !document.getElementById('cocreate-modal').classList.contains('hidden') ||
+                                   !document.getElementById('leaderboard-modal').classList.contains('hidden') ||
+                                   !document.getElementById('help-modal').classList.contains('hidden');
+
+            if (isAnyModalOpen || gameState.isPickingMapCoord) {
+                gameState.player.isMoving = false;
+                return;
+            }
+
+            const p = gameState.player;
+            let dx = 0;
+            let dy = 0;
+
+            if (gameState.keys.up) dy -= 1;
+            if (gameState.keys.down) dy += 1;
+            if (gameState.keys.left) dx -= 1;
+            if (gameState.keys.right) dx += 1;
+
+            if (dx !== 0 || dy !== 0) {
+                p.targetRx = null;
+                p.targetRy = null;
+                p.targetLandmarkId = null;
+
+                const len = Math.hypot(dx, dy);
+                dx /= len;
+                dy /= len;
+
+                p.rx += dx * p.speed * dt;
+                p.ry += dy * p.speed * dt;
+                p.isMoving = true;
+
+                if (dx < 0) p.facing = 'left';
+                if (dx > 0) p.facing = 'right';
+            } else if (p.targetRx !== null && p.targetRy !== null) {
+                const diffX = p.targetRx - p.rx;
+                const diffY = p.targetRy - p.ry;
+                const dist = Math.hypot(diffX, diffY);
+
+                if (dist < 0.012) {
+                    p.rx = p.targetRx;
+                    p.ry = p.targetRy;
+                    p.targetRx = null;
+                    p.targetRy = null;
+                    p.isMoving = false;
+
+                    if (p.targetLandmarkId) {
+                        const targetLm = getAllLandmarks().find(l => l.id === p.targetLandmarkId);
+                        p.targetLandmarkId = null;
+                        if (targetLm) openLandmarkModal(targetLm);
+                    }
+                } else {
+                    const moveStep = Math.min(dist, p.speed * 1.15 * dt);
+                    p.rx += (diffX / dist) * moveStep;
+                    p.ry += (diffY / dist) * moveStep;
+                    p.isMoving = true;
+                    if (diffX < -0.002) p.facing = 'left';
+                    if (diffX > 0.002) p.facing = 'right';
+                }
+            } else {
+                p.isMoving = false;
+            }
+
+            p.rx = Math.max(0.06, Math.min(0.94, p.rx));
+            p.ry = Math.max(0.14, Math.min(0.92, p.ry));
+
+            if (p.isMoving) {
+                p.walkCycle += dt;
+                gameState.stepSoundTimer += dt;
+                if (gameState.stepSoundTimer > 0.28) {
+                    gameState.stepSoundTimer = 0;
+                    sfx.playStep();
+                }
+            } else {
+                p.walkCycle = 0;
+            }
+
+            const rect = container.getBoundingClientRect();
+            const px = p.rx * rect.width;
+            const py = p.ry * rect.height;
+
+            let closest = null;
+            let minDistance = 60;
+            getAllLandmarks().forEach(lm => {
+                const lx = lm.rx * rect.width;
+                const ly = lm.ry * rect.height;
+                const d = Math.hypot(px - lx, py - ly);
+                if (d < minDistance) {
+                    minDistance = d;
+                    closest = lm;
+                }
+            });
+
+            gameState.nearbyLandmark = closest;
+            updateNearbyPrompt(px, py, closest);
+        }
+
+        function updateNearbyPrompt(px, py, landmark) {
+            const promptBtn = document.getElementById('nearby-prompt');
+            const promptText = document.getElementById('nearby-prompt-text');
+            if (landmark && !gameState.isPickingMapCoord) {
+                promptBtn.classList.remove('hidden');
+                promptBtn.style.left = `${px}px`;
+                promptBtn.style.top = `${py - 28}px`;
+                promptText.textContent = `探索「${landmark.shortName}」（${landmark.category}）`;
+            } else {
+                promptBtn.classList.add('hidden');
+            }
+        }
+
+        /**
+         * ==========================================
+         * 11. 事件監聽器設定
+         * ==========================================
+         */
+        function bindEvents() {
+            window.addEventListener('keydown', (e) => {
+                sfx.init();
+                const tag = document.activeElement.tagName.toLowerCase();
+                if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+                const key = e.key.toLowerCase();
+                if (key === 'w' || e.key === 'ArrowUp') gameState.keys.up = true;
+                if (key === 's' || e.key === 'ArrowDown') gameState.keys.down = true;
+                if (key === 'a' || e.key === 'ArrowLeft') gameState.keys.left = true;
+                if (key === 'd' || e.key === 'ArrowRight') gameState.keys.right = true;
+
+                if ((e.key === ' ' || e.key === 'Enter') && gameState.nearbyLandmark && !gameState.activeModalLandmark) {
+                    e.preventDefault();
+                    openLandmarkModal(gameState.nearbyLandmark);
+                }
+                if (e.key === 'Escape') {
+                    closeStoryModal();
+                    document.getElementById('help-modal').classList.add('hidden');
+                    document.getElementById('cocreate-modal').classList.add('hidden');
+                    document.getElementById('leaderboard-modal').classList.add('hidden');
+                }
+            });
+
+            window.addEventListener('keyup', (e) => {
+                const key = e.key.toLowerCase();
+                if (key === 'w' || e.key === 'ArrowUp') gameState.keys.up = false;
+                if (key === 's' || e.key === 'ArrowDown') gameState.keys.down = false;
+                if (key === 'a' || e.key === 'ArrowLeft') gameState.keys.left = false;
+                if (key === 'd' || e.key === 'ArrowRight') gameState.keys.right = false;
+            });
+
+            window.addEventListener('blur', () => {
+                gameState.keys = { up: false, down: false, left: false, right: false };
+            });
+
+            canvas.addEventListener('click', (e) => {
+                sfx.init();
+                const rect = canvas.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const clickY = e.clientY - rect.top;
+
+                if (gameState.isPickingMapCoord) {
+                    const rx = Math.max(0.08, Math.min(0.92, clickX / rect.width));
+                    const ry = Math.max(0.16, Math.min(0.90, clickY / rect.height));
+                    gameState.pendingCustomCoord = { rx, ry };
+                    gameState.isPickingMapCoord = false;
+                    document.getElementById('pin-select-banner').classList.add('hidden');
+                    document.getElementById('cc-coord-label').textContent = `已自訂座標 (${Math.round(rx * 100)}%, ${Math.round(ry * 100)}%)`;
+                    document.getElementById('cocreate-modal').classList.remove('hidden');
+                    return;
+                }
+
+                let clickedLandmark = null;
+                for (const lm of getAllLandmarks()) {
+                    const lx = lm.rx * rect.width;
+                    const ly = lm.ry * rect.height;
+                    if (Math.hypot(clickX - lx, clickY - ly) < 46) {
+                        clickedLandmark = lm;
+                        break;
+                    }
+                }
+
+                if (clickedLandmark) {
+                    if (gameState.nearbyLandmark && gameState.nearbyLandmark.id === clickedLandmark.id) {
+                        openLandmarkModal(clickedLandmark);
+                    } else {
+                        movePlayerToLandmark(clickedLandmark);
+                    }
+                } else {
+                    gameState.player.targetRx = clickX / rect.width;
+                    gameState.player.targetRy = clickY / rect.height;
+                    gameState.player.targetLandmarkId = null;
+                }
+            });
+
+            document.getElementById('nearby-prompt').addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (gameState.nearbyLandmark) openLandmarkModal(gameState.nearbyLandmark);
+            });
+
+            document.querySelectorAll('.dpad-btn').forEach(btn => {
+                const dir = btn.dataset.dir;
+                const startMove = (e) => {
+                    e.preventDefault();
+                    sfx.init();
+                    gameState.keys[dir] = true;
+                };
+                const endMove = (e) => {
+                    e.preventDefault();
+                    gameState.keys[dir] = false;
+                };
+                btn.addEventListener('mousedown', startMove);
+                btn.addEventListener('mouseup', endMove);
+                btn.addEventListener('mouseleave', endMove);
+                btn.addEventListener('touchstart', startMove, { passive: false });
+                btn.addEventListener('touchend', endMove, { passive: false });
+                btn.addEventListener('touchcancel', endMove, { passive: false });
+            });
+
+            document.getElementById('btn-close-modal').addEventListener('click', closeStoryModal);
+            document.getElementById('btn-modal-continue').addEventListener('click', closeStoryModal);
+            document.getElementById('story-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'story-modal') closeStoryModal();
+            });
+
+            document.getElementById('btn-submit-feedback').addEventListener('click', handleFeedbackSubmit);
+            document.getElementById('btn-close-victory').addEventListener('click', () => {
+                document.getElementById('victory-modal').classList.add('hidden');
+            });
+            document.getElementById('btn-restart-game').addEventListener('click', restartGame);
+
+            document.getElementById('btn-open-cocreate').addEventListener('click', () => {
+                sfx.init();
+                document.getElementById('cocreate-modal').classList.remove('hidden');
+            });
+            document.getElementById('btn-close-cocreate').addEventListener('click', () => {
+                document.getElementById('cocreate-modal').classList.add('hidden');
+            });
+            document.getElementById('btn-cancel-cocreate').addEventListener('click', () => {
+                document.getElementById('cocreate-modal').classList.add('hidden');
+            });
+            document.getElementById('cc-region-select').addEventListener('change', () => {
+                gameState.pendingCustomCoord = null;
+                document.getElementById('cc-coord-label').textContent = '或點此在地圖直接選點';
+            });
+            document.getElementById('btn-pick-map-coord').addEventListener('click', () => {
+                gameState.isPickingMapCoord = true;
+                document.getElementById('cocreate-modal').classList.add('hidden');
+                document.getElementById('pin-select-banner').classList.remove('hidden');
+            });
+            document.getElementById('btn-cancel-pin-select').addEventListener('click', () => {
+                gameState.isPickingMapCoord = false;
+                document.getElementById('pin-select-banner').classList.add('hidden');
+                document.getElementById('cocreate-modal').classList.remove('hidden');
+            });
+            document.getElementById('cocreate-form').addEventListener('submit', handleCoCreateSubmit);
+
+            document.getElementById('btn-open-leaderboard').addEventListener('click', () => {
+                sfx.init();
+                openLeaderboardModal();
+            });
+            document.getElementById('btn-refresh-cloud').addEventListener('click', () => {
+                sfx.init();
+                syncFromCloud();
+            });
+            document.getElementById('btn-close-leaderboard').addEventListener('click', () => {
+                document.getElementById('leaderboard-modal').classList.add('hidden');
+            });
+
+            document.getElementById('btn-help').addEventListener('click', () => {
+                document.getElementById('help-modal').classList.remove('hidden');
+            });
+            document.getElementById('btn-close-help').addEventListener('click', () => {
+                document.getElementById('help-modal').classList.add('hidden');
+            });
+            document.getElementById('btn-start-play').addEventListener('click', () => {
+                sfx.init();
+                document.getElementById('help-modal').classList.add('hidden');
+            });
+            document.getElementById('btn-sound').addEventListener('click', () => {
+                sfx.init();
+                sfx.enabled = !sfx.enabled;
+                const icon = document.getElementById('sound-icon');
+                icon.className = sfx.enabled ? 'fa-solid fa-volume-high text-xs' : 'fa-solid fa-volume-xmark text-xs text-[#9E8468]';
+            });
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            updateHeaderUI();
+            bindEvents();
+            syncFromCloud(); // 網頁開啟時自動從 Google 試算表載入最新共創景點與排行榜
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
